@@ -1,10 +1,26 @@
+<div align="center">
+
 # Temporal-trust
 
-[中文说明](README_zh.md)
+### Multisensor object detectors learn how far to trust stale inputs
 
-Code for "Multisensor object detectors learn how far to trust stale inputs" (Peijun Shi, Chee-Onn Chow and Wei Ru
-Wong, Universiti Malaya): label-free measurement of how far a trained multisensor detector follows a stale input,
-of its internal delay and of the box correction, with every analysis of the paper.
+Peijun Shi, Chee-Onn Chow, Wei Ru Wong
+
+Universiti Malaya
+
+</div>
+
+<p align="center"><a href="README_zh.md">中文说明</a></p>
+
+## Overview
+
+Multisensor detectors fuse inputs captured at different moments, and latency is usually compensated as if a
+detector followed each input completely. The code in this repository measures, without labels, how far a trained
+detector actually follows a stale input, a learned weight we call temporal trust. It compares the boxes a detector
+gives for synchronous inputs with those for stale versions of one input, reads the temporal trust and the
+detector's internal delay from how far the boxes move, and corrects the boxes by the measured amount. The analyses
+cover RGB-event detectors on the DSEC-Det and PKU-DAVIS-SOD datasets and the camera-LiDAR detector BEVFusion on the
+nuScenes dataset.
 
 ## Reproduce the results
 

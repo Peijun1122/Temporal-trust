@@ -1,8 +1,20 @@
+<div align="center">
+
 # Temporal-trust
 
-[English](README.md)
+### Multisensor object detectors learn how far to trust stale inputs
 
-本仓库是论文 "Multisensor object detectors learn how far to trust stale inputs"（Peijun Shi、Chee-Onn Chow、Wei Ru Wong，马来亚大学）的代码：不用标注测出训练好的多传感器检测器跟随旧输入的程度、检测器的内部时延和检测框校正，并包含论文的全部分析。
+Peijun Shi, Chee-Onn Chow, Wei Ru Wong
+
+Universiti Malaya
+
+</div>
+
+<p align="center"><a href="README.md">English</a></p>
+
+## 概述
+
+多传感器检测器融合的输入来自不同时刻，而现有的时延补偿通常默认检测器完全跟随每一路输入。本仓库的代码不用标注就能测出训练好的检测器实际跟随旧输入的程度，我们把这个学到的权重称为时间信任（temporal trust）。代码比较检测器在同步输入下和某一路输入变旧时给出的检测框，从框移动的距离读出时间信任和检测器的内部时延，再按测得的量校正检测框。分析涵盖 DSEC-Det 和 PKU-DAVIS-SOD 数据集上的 RGB-事件检测器，以及 nuScenes 数据集上的相机-激光雷达检测器 BEVFusion。
 
 ## 复现结果
 
