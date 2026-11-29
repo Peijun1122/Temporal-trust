@@ -1,6 +1,5 @@
 <div align="center">
 
-# Temporal-trust
 
 ### Multisensor object detectors learn how far to trust stale inputs
 
