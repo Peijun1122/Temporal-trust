@@ -1,0 +1,931 @@
+# Analysis settings (implementation contract, section 7). The registration block is frozen in the OSF registration
+# before the first frame-intervention probe. Its Phase-0 values (Phase 0, 2026-11-26) were proposed by
+# scripts/phase0_counts.py from labels, raw events and synchronous-arm rows only (preregistration section 5, P0-1 to
+# P0-14) and copied from phase0.json; every judgment margin is fixed now. Post-registration entries are written once,
+# with their date, before the DAGr hash addendum (the addendum's manifest covers this file).
+registration:
+  frozen: true                    # frozen locally on 2026-11-26 at the user's decision, before any frame-intervention
+                                  # output; the OSF registration is deferred (osf_id empty until it is made); the frozen
+                                  # files and their SHA-256 are in paper11/registration_2026-11-26/SHA256SUMS
+  osf_id: ""
+  frozen_at: "2026-11-26T05:01:35+08:00"
+
+  # ---------------------------------------------------------------- judgment margins (fixed now)
+  min_rho: 0.10                   # moving objects: total rho over the lag >= 0.10; the others are the low-displacement control
+  smallest_latency_ms: 10.0       # PE1, S2: lower 95% limit of the inherited latency (about a tenth of a 100 ms budget)
+  identity_ce_max: 0.05           # PE1, S1: upper 95% limit of the identity staleness cost (nats)
+  kappa_margin: [0.8, 1.25]       # PE5, PE3, PE6, S5: equivalence margin of ratios
+  spread_ratio_max: 1.10          # PE7(b): upper 95% limit of the noise-corrected spread ratio
+  paste_app_max: 0.2              # PE5 level 1: pooled appearance-only paste cost over the natural cost (upper 95% limit)
+  bias_share_min: 0.8             # PE5 level 1: lower 95% limit of the bias share
+  testability_lambda_shift_min: 0.10   # PE5 testability: point estimate of lambda_shift
+  ap75_gain_min: 1.0              # PE4: fast-stratum AP75 difference, points, point estimate
+  overall_ap_drop_max: 0.3        # PE4, C1: lower 95% limit of the overall AP difference >= -0.3 points
+  c2_min_ms: 10.0                 # C2: lower 95% limit of the net lag cut
+  averages_hide_band: 1.0         # S2: 90% interval of the overall mAP difference within +-1.0 point
+  low_disp_band: 0.10             # S4: 90% interval of C_nat / s^2 within +-0.10
+  most_objects_share: 0.5         # S3: share of objects below the localization threshold
+  accel_k_sigma: 3.0              # P0-14: accelerating or turning when the constant-velocity residual > 3 sigma_j
+  h4_min_objects: 200             # P0-5: PE8 bins hold >= 200 objects ...
+  h4_min_recordings: 5            # ... from >= 5 recordings
+  h3_min_objects: 50              # P0-6: eligible PE3 bins hold >= 50 objects at each of two or more lags
+  h3_se_max: 0.07                 # P0-6: projected SE of the pooled log ratio
+  pe6_se_max: 0.07                # blinded precision rule of PE6 (fold 0 of the first trained cell)
+  pe6_lambda0_max_shift: 0.2      # lambda0 from shift rows with |translation| <= 0.2 object sizes
+  pe6_coverage: {min_objects: 200, min_recordings: 10}   # P0-7
+  min_objects: 20                 # fewer objects (or fewer than 3 recordings): status "insufficient", p = 1
+  rho_hat:                        # event-estimated displacement (preregistration section 6)
+    score_min: 0.3                # withheld detections linked across decision times
+    iou_link: 0.5                 # a candidate takes the track of the withheld detection of highest IoU >= 0.5
+    noise_floor_rho: 0.05         # noise floor: mean rho-hat^2 of objects with label rho < 0.05, per size bin
+    size_bin_edges:               # Phase 0, 2026-11-26: size bins of s-hat in label pixels per strata key, the terciles
+      pku: [18.6, 32.25]          # Phase 0, 2026-11-26  of s (= size_terciles); read as size_bin_edges[<strata key>]
+      dsec_det640: [16.43, 30.85] # Phase 0, 2026-11-26
+      dsec: [25.77, 39.47]        # Phase 0, 2026-11-26  (era_dsec_hr_ft, the conditional gate C fallback)
+      dsec_tomy: [30.82, 50.46]   # Phase 0, 2026-11-26
+      dsec_dagr: [19.99, 32.15]   # Phase 0, 2026-11-26
+  shared_weights: [0.0, 0.25, 0.5, 0.75, 1.0]   # PE4 best shared weighting (weight of the frame-used pass)
+  power: {lambda_assumed: 0.5, gate_a_true_ms: [15, 12, 20], gate_b_true_points: 2.0}
+  alpha_one_sided: 0.025
+  alpha_tost: 0.05
+  bootstrap: 2000                 # percentile bootstrap only for threshold crossings (PE6) and display
+  seed: 20261124
+  n_folds: 5
+  # PKU-DAVIS-SOD: car, pedestrian, two-wheeler; ERA-Det DSEC 2-class and DAGr: car, pedestrian (ERA-Flex
+  # data/dsec_utils/class_config.py L31-L35); FRN on DSEC: person, large_vehicle, car
+  pedestrian_class: {pku: 1, dsec: 1, dsec_det640: 0, dsec_tomy: 0, dsec_dagr: 1}
+  # AP size filters by strata key. PKU-DAVIS-SOD and the 640 x 480 CAFR label sets (dsec_det640, dsec_tomy) follow
+  # the registered population rule on the ground truth only, boxes at least 5 pixels wide and high (the first 0.5 s is
+  # excluded by the decision times); detections are not size-filtered, as in FAOD's evaluator (FAOD
+  # utils/evaluation/prophesee/evaluation.py L24-L37: time filter only, size limits 0; the 5-pixel rule is applied to
+  # the labels when the dataset is built, frame_construction/main.py L213-L214) and in ERA-Flex scripts/test_sod.py
+  # (box_filter=False, first 0.5 s skipped). ERA-Det on DSEC keeps the boxes of its evaluator on both sides (side >= 10,
+  # diagonal >= 30 half-resolution pixels); DAGr its own filter (strict >, detections not size-filtered).
+  ap_filter:
+    pku: {min_side: 5, min_diag: 0, filter_dets: false}
+    dsec: {min_side: 10, min_diag: 30}
+    dsec_det640: {min_side: 5, min_diag: 0, filter_dets: false}
+    dsec_tomy: {min_side: 5, min_diag: 0, filter_dets: false}
+    dsec_dagr: {min_side: 10, min_diag: 15, strict: true, filter_dets: false}
+
+  # ---------------------------------------------------------------- Phase-0 values (Phase 0, 2026-11-26)
+  # Copied from registration_proposals of server_results/phase0_20261126_030306/phase0.json (created
+  # 2026-11-26 03:22:57), as written there, without rounding. Each block holds every strata key that Phase 0 proposed;
+  # keys that no endpoint reads are kept for the record.
+  # P0-1, P0-2: fast threshold of rho per interval and small-object threshold sqrt(w h) in label pixels; the 640 x 480
+  # DSEC label sets take the DSEC size doubled (their own lower quartile beside it).
+  strata:
+    pku:         {fast_rho_per_interval: 0.2, small_size_px: 16.0}   # Phase 0, 2026-11-26, 346 x 260 labels
+    dsec:        {fast_rho_per_interval: 0.2, small_size_px: 24.0}   # Phase 0, 2026-11-26, 320 x 215 labels (ERA-Det)
+    dsec_det640: {fast_rho_per_interval: 0.2, small_size_px: 48.0}   # Phase 0, 2026-11-26, 2 x dsec (own labels 16.0)
+    dsec_tomy:   {fast_rho_per_interval: 0.2, small_size_px: 48.0}   # Phase 0, 2026-11-26, 2 x dsec (own labels 28.0)
+    dsec_dagr:   {fast_rho_per_interval: 0.2, small_size_px: 16.0}   # Phase 0, 2026-11-26, 320 x 215 grid of DAGr
+  # P0-3: quintiles of total rho over the lag among moving objects, lags pooled (lambda(rho), PE3, PE4, PE7(b));
+  # PE4 adds a bin below min_rho
+  lambda_bin_edges:
+    pku:         [0.13, 0.17, 0.24, 0.36]   # Phase 0, 2026-11-26
+    dsec:        [0.12, 0.15, 0.19, 0.27]   # Phase 0, 2026-11-26
+    dsec_det640: [0.13, 0.17, 0.22, 0.34]   # Phase 0, 2026-11-26
+    dsec_tomy:   [0.13, 0.17, 0.24, 0.36]   # Phase 0, 2026-11-26
+    dsec_dagr:   [0.12, 0.15, 0.19, 0.27]   # Phase 0, 2026-11-26
+  # P0-6: PE3 bins after the registered merge (bins over [min_rho] + edges + [inf]), eligible [bin, k_short, k_long],
+  # weights w = 1 / (1/n_short + 1/n_long), keyed by bin as in phase0.json. PE3 reads pku. pku and dsec: no merge
+  # state reached the projected SE of 0.07, so the state with the smallest one is registered (pku 0.0959, dsec 0.1913);
+  # dsec_det640, dsec_tomy and dsec_dagr have no sync replicate, so no P0-6 projection ran (start edges).
+  h3_bins:
+    pku:                                    # Phase 0, 2026-11-26
+      edges: [0.13]
+      eligible: [[0, 1, 4], [1, 1, 4]]
+      weights: {"0": 4765.53824495542, "1": 10613.22101789462}
+      merged_from:
+        - {bins: [1, 2], removed_edge: 0.17, se_before: 0.10077606910730855, bin_se: 0.19332106636377022}
+        - {bins: [2, 3], removed_edge: 0.36, se_before: 0.10061658916264844, bin_se: 0.19078307528035596}
+        - {bins: [1, 2], removed_edge: 0.24, se_before: 0.10122624592513821, bin_se: 0.17361786468567114}
+    dsec:                                   # Phase 0, 2026-11-26
+      edges: []
+      eligible: [[0, 1, 3]]
+      weights: {"0": 2261.466498103666}
+      merged_from:
+        - {bins: [0, 1], removed_edge: 0.12, se_before: 0.24744541854405033, bin_se: 0.7408148322172214}
+        - {bins: [1, 2], removed_edge: 0.19, se_before: 0.2298148156729097, bin_se: 0.5564191070223007}
+        - {bins: [1, 2], removed_edge: 0.27, se_before: 0.2153931051729047, bin_se: 0.41677395349044877}
+        - {bins: [0, 1], removed_edge: 0.15, se_before: 0.2198687502021269, bin_se: 0.3399361808646209}
+    dsec_det640:                            # Phase 0, 2026-11-26
+      edges: [0.13, 0.17, 0.22, 0.34]
+      eligible: [[0, 1, 3], [1, 1, 3], [2, 1, 3], [3, 1, 3], [4, 1, 3]]
+      weights: {"0": 3237.9242837653474, "1": 2981.2953076923072, "2": 2221.272761545712, "3": 2110.0310670517524,
+                "4": 1109.7136285221393}
+      merged_from: []
+    dsec_tomy:                              # Phase 0, 2026-11-26
+      edges: [0.13, 0.17, 0.24, 0.36]
+      eligible: [[0, 1, 3], [1, 1, 3], [2, 1, 3], [3, 1, 3], [4, 1, 3]]
+      weights: {"0": 904.3894416804865, "1": 912.352338413032, "2": 948.3259059194238, "3": 693.559853633037,
+                "4": 312.14929906542056}
+      merged_from: []
+    dsec_dagr:                              # Phase 0, 2026-11-26
+      edges: [0.12, 0.15, 0.19, 0.27]
+      eligible: [[0, 1, 3], [1, 1, 3], [2, 1, 3], [3, 1, 3], [4, 1, 3]]
+      weights: {"0": 779.1956830445896, "1": 823.7324446560343, "2": 701.4912754976652, "3": 583.8147290412228,
+                "4": 260.68339681828365}
+      merged_from: []
+  size_terciles:                            # PE3 size rule: tercile edges of s (label pixels) among moving objects
+    pku: [18.6, 32.25]            # Phase 0, 2026-11-26 (PE3 reads pku)
+    dsec: [25.77, 39.47]          # Phase 0, 2026-11-26
+    dsec_det640: [16.43, 30.85]   # Phase 0, 2026-11-26
+    dsec_tomy: [30.82, 50.46]     # Phase 0, 2026-11-26
+    dsec_dagr: [19.99, 32.15]     # Phase 0, 2026-11-26
+  # P0-4: deciles of total rho among moving objects, lags pooled, plus the 95th and 99th percentiles (dsec: the
+  # gate C fallback era_dsec_hr_ft); P0-7: coverage of the PE6 bins, PE6 reads pku
+  pe6_bin_edges:
+    pku:         [0.11, 0.13, 0.15, 0.17, 0.2, 0.24, 0.29, 0.36, 0.49, 0.65, 1.25]    # Phase 0, 2026-11-26
+    dsec_det640: [0.11, 0.13, 0.14, 0.17, 0.19, 0.22, 0.27, 0.34, 0.48, 0.65, 1.18]   # Phase 0, 2026-11-26
+    dsec:        [0.11, 0.12, 0.13, 0.15, 0.17, 0.19, 0.22, 0.27, 0.36, 0.45, 0.67]   # Phase 0, 2026-11-26
+    dsec_tomy:   [0.11, 0.13, 0.15, 0.17, 0.2, 0.24, 0.28, 0.36, 0.52, 0.68, 1.09]    # Phase 0, 2026-11-26
+    dsec_dagr:   [0.11, 0.12, 0.13, 0.15, 0.17, 0.19, 0.22, 0.27, 0.37, 0.48, 0.75]   # Phase 0, 2026-11-26
+  pe6_coverage_ok: {pku: true, dsec_det640: true, dsec: true, dsec_tomy: false, dsec_dagr: true}   # Phase 0, 2026-11-26
+  # P0-5: PE8 edges 0.1, 0.25, 0.5, 0.75, 1.0, 1.5 merged downward until each bin holds >= 200 objects from >= 5
+  # recordings; B = number of bins after merging (PE8 reads pku)
+  h4_bins:
+    pku:         {edges: [0.1, 0.25, 0.5, 0.75, 1.0, 1.5], B: 6}   # Phase 0, 2026-11-26
+    dsec:        {edges: [0.1, 0.25, 0.5], B: 3}                   # Phase 0, 2026-11-26
+    dsec_det640: {edges: [0.1, 0.25, 0.5, 0.75, 1.0, 1.5], B: 6}   # Phase 0, 2026-11-26
+    dsec_tomy:   {edges: [0.1, 0.25, 0.5, 0.75, 1.0], B: 5}        # Phase 0, 2026-11-26
+    dsec_dagr:   {edges: [0.1, 0.25, 0.5, 0.75], B: 4}             # Phase 0, 2026-11-26
+  sigma_j: {pku: 0.18258963206529188, dsec: 0.2486395787580891, dsec_det640: 0.3315194383441188,
+            dsec_tomy: 0.3315194383441188, dsec_dagr: 0.2486395787580891}   # Phase 0, 2026-11-26 (P0-9), label pixels
+  kappa_factor:                             # Phase 0, 2026-11-26 (P0-10): jitter factor f, pooled and per lag
+    pku:         {pooled: 0.9997561284352239, k1: 0.9997379407575799, k2: 0.9997433681315595, k3: 0.999741734136256,
+                  k4: 0.9997689479485266}
+    dsec:        {pooled: 0.9991899192135332, k1: 0.9991476822521577, k2: 0.9992076026275738, k3: 0.9991855531710228}
+    dsec_det640: {pooled: 0.9991572075013404, k1: 0.9990809384839783, k2: 0.999160392050937, k3: 0.9991625606668572}
+    dsec_tomy:   {pooled: 0.999456361059941, k1: 0.9992596295699921, k2: 0.9994352868428593, k3: 0.9994840144693747}
+    dsec_dagr:   {pooled: 0.9990027677760985, k1: 0.9989702935545759, k2: 0.9990412861764405, k3: 0.998988628669266}
+  # P0-10 names f per cell and lag: the dataset entry above is the factor of the dataset's count cell; a cell whose
+  # count cell is another one (cells.yaml count_cell) takes its own factor here (phase0.json kappa_factor_cell)
+  kappa_factor_cell:                        # Phase 0, 2026-11-26
+    faod_pku_align:      {pooled: 0.9997562952607676, k1: 0.9997376877588106, k2: 0.9997432612013719,
+                          k3: 0.999742273666037, k4: 0.9997690095445478}
+    faod_pku_ts:         {pooled: 0.9997562952607676, k1: 0.9997376877588106, k2: 0.9997432612013719,
+                          k3: 0.999742273666037, k4: 0.9997690095445478}
+    faod_pku_ts_persist: {pooled: 0.9997562952607676, k1: 0.9997376877588106, k2: 0.9997432612013719,
+                          k3: 0.999742273666037, k4: 0.9997690095445478}
+    faod_pku_ts_ft:      {pooled: 0.9997562952607676, k1: 0.9997376877588106, k2: 0.9997432612013719,
+                          k3: 0.999742273666037, k4: 0.9997690095445478}
+    cafr_pku_s0:         {pooled: 0.9997562952607676, k1: 0.9997376877588106, k2: 0.9997432612013719,
+                          k3: 0.999742273666037, k4: 0.9997690095445478}
+    cafr_pku_s1:         {pooled: 0.9997562952607676, k1: 0.9997376877588106, k2: 0.9997432612013719,
+                          k3: 0.999742273666037, k4: 0.9997690095445478}
+    cafr_pku_s2:         {pooled: 0.9997562952607676, k1: 0.9997376877588106, k2: 0.9997432612013719,
+                          k3: 0.999742273666037, k4: 0.9997690095445478}
+  k1_excluded: {pku: false, dsec: false, dsec_det640: false, dsec_tomy: false,
+                dsec_dagr: false}   # Phase 0, 2026-11-26: true where f(k=1) < 0.95
+  sparse_events_q25: {pku: 0.08378206706636232, dsec: 0.7082925407925409, dsec_det640: 0.3794466403162055,
+                      dsec_tomy: 0.7193129883532361, dsec_dagr: 0.5625}   # Phase 0, 2026-11-26 (P0-8)
+  # P0-12 (gate A power rule): fast + latency had power 0.5351, limited by its identity part (0.5351); the registered
+  # version is fast_or_small + latency, written 'fast or small objects'
+  gate_a: {stratum: fast_or_small, statistic: latency, power: 0.9695376287524164, passable: true}   # Phase 0, 2026-11-26
+  h3_demoted: true                          # Phase 0, 2026-11-26 (P0-6 precision rule): PE3 is secondary
+  power_table:                              # Phase 0, 2026-11-26: copied from phase0.json for the record
+    PE1:
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr, noise: paired,
+         "true": 15.0, se: 0.8258965487718386, df: 11, power: 0.9986573193786007, n_objects: 423, n_recordings: 12}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr, noise: paired,
+         "true": 12.0, se: 0.8258965487718386, df: 11, power: 0.5852872757432421, n_objects: 423, n_recordings: 12}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr, noise: paired,
+         "true": 20.0, se: 0.8258965487718386, df: 11, power: 0.9999995942353958, n_objects: 423, n_recordings: 12}
+      - {criterion: "PE1 identity (fast), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: era_dsec_hr,
+         noise: paired, "true": 0.0, se: 0.02738919257590874, df: 11, power: 0.35723336256990246, n_objects: 423,
+         n_recordings: 12}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr,
+         noise: paired, "true": 15.0, se: 0.7263998090305939, df: 12, power: 0.999744801427124, n_objects: 994,
+         n_recordings: 13}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr,
+         noise: paired, "true": 12.0, se: 0.7263998090305939, df: 12, power: 0.7118767277947975, n_objects: 994,
+         n_recordings: 13}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr,
+         noise: paired, "true": 20.0, se: 0.7263998090305939, df: 12, power: 0.9999999643384601, n_objects: 994,
+         n_recordings: 13}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_dsec_hr, noise: paired, "true": 15.0, se: 0.8158625686231598, df: 12, power: 0.9990355310069063,
+         n_objects: 994, n_recordings: 13}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_dsec_hr, noise: paired, "true": 12.0, se: 0.8158625686231598, df: 12, power: 0.6050952146877682,
+         n_objects: 994, n_recordings: 13}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_dsec_hr, noise: paired, "true": 20.0, se: 0.8158625686231598, df: 12, power: 0.9999998353906018,
+         n_objects: 994, n_recordings: 13}
+      - {criterion: "PE1 identity (fast_or_small), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: era_dsec_hr,
+         noise: paired, "true": 0.0, se: 0.01458894818852705, df: 12, power: 0.8821605485564079, n_objects: 994,
+         n_recordings: 13}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr,
+         noise: worst_case, "true": 15.0, se: 4.9926607989933744, df: 11, power: 0.1277635489721669, n_objects: 455,
+         n_recordings: 12}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr,
+         noise: worst_case, "true": 12.0, se: 4.9926607989933744, df: 11, power: 0.049625047389610044, n_objects: 455,
+         n_recordings: 12}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr,
+         noise: worst_case, "true": 20.0, se: 4.9926607989933744, df: 11, power: 0.4233111045980523, n_objects: 455,
+         n_recordings: 12}
+      - {criterion: "PE1 identity (fast), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: era_dsec_hr,
+         noise: worst_case, "true": 0.0, se: 0.016006022667525724, df: 11, power: 0.812055237385892, n_objects: 455,
+         n_recordings: 12}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr,
+         noise: worst_case, "true": 15.0, se: 4.87161991574939, df: 12, power: 0.13578688600892175, n_objects: 1137,
+         n_recordings: 13}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr,
+         noise: worst_case, "true": 12.0, se: 4.87161991574939, df: 12, power: 0.05120279354331858, n_objects: 1137,
+         n_recordings: 13}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_dsec_hr,
+         noise: worst_case, "true": 20.0, se: 4.87161991574939, df: 12, power: 0.45086753222835985, n_objects: 1137,
+         n_recordings: 13}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_dsec_hr, noise: worst_case, "true": 15.0, se: 3.3058301449283913, df: 12,
+         power: 0.25890190474876396, n_objects: 1137, n_recordings: 13}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_dsec_hr, noise: worst_case, "true": 12.0, se: 3.3058301449283913, df: 12,
+         power: 0.07075556918953096, n_objects: 1137, n_recordings: 13}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_dsec_hr, noise: worst_case, "true": 20.0, se: 3.3058301449283913, df: 12,
+         power: 0.7929867740578298, n_objects: 1137, n_recordings: 13}
+      - {criterion: "PE1 identity (fast_or_small), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: era_dsec_hr,
+         noise: worst_case, "true": 0.0, se: 0.019383998830766, df: 12, power: 0.652134706830289, n_objects: 1137,
+         n_recordings: 13}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0, noise: paired,
+         "true": 15.0, se: 0.5769865575651025, df: 39, power: 0.9999999667577492, n_objects: 4261, n_recordings: 40}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0, noise: paired,
+         "true": 12.0, se: 0.5769865575651025, df: 39, power: 0.9215807709276339, n_objects: 4261, n_recordings: 40}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0, noise: paired,
+         "true": 20.0, se: 0.5769865575651025, df: 39, power: 1.0, n_objects: 4261, n_recordings: 40}
+      - {criterion: "PE1 identity (fast), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: era_pku_s0,
+         noise: paired, "true": 0.0, se: 0.00946798547988242, df: 39, power: 0.9988368068164817, n_objects: 4261,
+         n_recordings: 40}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0,
+         noise: paired, "true": 15.0, se: 0.9462384725784412, df: 43, power: 0.9989312861947064, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0,
+         noise: paired, "true": 12.0, se: 0.9462384725784412, df: 43, power: 0.5383877201378304, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0,
+         noise: paired, "true": 20.0, se: 0.9462384725784412, df: 43, power: 0.9999999999601866, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_pku_s0, noise: paired, "true": 15.0, se: 0.46179621306540797, df: 43, power: 0.9999999999825933,
+         n_objects: 7921, n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_pku_s0, noise: paired, "true": 12.0, se: 0.46179621306540797, df: 43, power: 0.9872504880646039,
+         n_objects: 7921, n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_pku_s0, noise: paired, "true": 20.0, se: 0.46179621306540797, df: 43, power: 1.0, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 identity (fast_or_small), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: era_pku_s0,
+         noise: paired, "true": 0.0, se: 0.005138232780010695, df: 43, power: 0.9999999993959108, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0,
+         noise: worst_case, "true": 15.0, se: 4.636323362147351, df: 39, power: 0.17542759275845698, n_objects: 4660,
+         n_recordings: 40}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0,
+         noise: worst_case, "true": 12.0, se: 4.636323362147351, df: 39, power: 0.05980655792729639, n_objects: 4660,
+         n_recordings: 40}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0,
+         noise: worst_case, "true": 20.0, se: 4.636323362147351, df: 39, power: 0.5530289968208294, n_objects: 4660,
+         n_recordings: 40}
+      - {criterion: "PE1 identity (fast), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: era_pku_s0,
+         noise: worst_case, "true": 0.0, se: 0.11471832184201701, df: 39, power: 0.0603122368309833, n_objects: 4660,
+         n_recordings: 40}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0,
+         noise: worst_case, "true": 15.0, se: 3.47164710410235, df: 43, power: 0.28365701421385137, n_objects: 8619,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0,
+         noise: worst_case, "true": 12.0, se: 3.47164710410235, df: 43, power: 0.07847044474990028, n_objects: 8619,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: era_pku_s0,
+         noise: worst_case, "true": 20.0, se: 3.47164710410235, df: 43, power: 0.8037505604032413, n_objects: 8619,
+         n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_pku_s0, noise: worst_case, "true": 15.0, se: 1.7512697748985897, df: 43, power: 0.7967728920313113,
+         n_objects: 8619, n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_pku_s0, noise: worst_case, "true": 12.0, se: 1.7512697748985897, df: 43,
+         power: 0.19330812098917172, n_objects: 8619, n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: era_pku_s0, noise: worst_case, "true": 20.0, se: 1.7512697748985897, df: 43, power: 0.9996899340350872,
+         n_objects: 8619, n_recordings: 44}
+      - {criterion: "PE1 identity (fast_or_small), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: era_pku_s0,
+         noise: worst_case, "true": 0.0, se: 0.10156714317265592, df: 43, power: 0.06736442765773493, n_objects: 8619,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts, noise: paired,
+         "true": 15.0, se: 0.5545265313093939, df: 39, power: 0.9999999890797441, n_objects: 4261, n_recordings: 40}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts, noise: paired,
+         "true": 12.0, se: 0.5545265313093939, df: 39, power: 0.9393636819443868, n_objects: 4261, n_recordings: 40}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts, noise: paired,
+         "true": 20.0, se: 0.5545265313093939, df: 39, power: 1.0, n_objects: 4261, n_recordings: 40}
+      - {criterion: "PE1 identity (fast), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: faod_pku_ts,
+         noise: paired, "true": 0.0, se: 0.023681476954562984, df: 39, power: 0.5350986082404908, n_objects: 4261,
+         n_recordings: 40}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts,
+         noise: paired, "true": 15.0, se: 0.9769531576305401, df: 43, power: 0.9983016614384203, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts,
+         noise: paired, "true": 12.0, se: 0.9769531576305401, df: 43, power: 0.5120908731863716, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts,
+         noise: paired, "true": 20.0, se: 0.9769531576305401, df: 43, power: 0.9999999998837857, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: faod_pku_ts, noise: paired, "true": 15.0, se: 0.3161012852055438, df: 43, power: 1.0, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: faod_pku_ts, noise: paired, "true": 12.0, se: 0.3161012852055438, df: 43, power: 0.9999533926739201,
+         n_objects: 7921, n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: faod_pku_ts, noise: paired, "true": 20.0, se: 0.3161012852055438, df: 43, power: 1.0, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 identity (fast_or_small), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: faod_pku_ts,
+         noise: paired, "true": 0.0, se: 0.012602649849970135, df: 43, power: 0.9711870331413066, n_objects: 7921,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts,
+         noise: worst_case, "true": 15.0, se: 3.5902659052956074, df: 39, power: 0.2661725108356059, n_objects: 4660,
+         n_recordings: 40}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts,
+         noise: worst_case, "true": 12.0, se: 3.5902659052956074, df: 39, power: 0.07538294699550652, n_objects: 4660,
+         n_recordings: 40}
+      - {criterion: "PE1 latency (fast), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts,
+         noise: worst_case, "true": 20.0, se: 3.5902659052956074, df: 39, power: 0.7748603157780307, n_objects: 4660,
+         n_recordings: 40}
+      - {criterion: "PE1 identity (fast), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: faod_pku_ts,
+         noise: worst_case, "true": 0.0, se: 0.22236199933282969, df: 39, power: 0.0399743514295596, n_objects: 4660,
+         n_recordings: 40}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts,
+         noise: worst_case, "true": 15.0, se: 5.17403331692631, df: 43, power: 0.14971731802073696, n_objects: 8619,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts,
+         noise: worst_case, "true": 12.0, se: 5.17403331692631, df: 43, power: 0.05518754138900994, n_objects: 8619,
+         n_recordings: 44}
+      - {criterion: "PE1 latency (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1, cell: faod_pku_ts,
+         noise: worst_case, "true": 20.0, se: 5.17403331692631, df: 43, power: 0.46673736446159875, n_objects: 8619,
+         n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: faod_pku_ts, noise: worst_case, "true": 15.0, se: 2.078173442560388, df: 43, power: 0.6504999991184364,
+         n_objects: 8619, n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: faod_pku_ts, noise: worst_case, "true": 12.0, se: 2.078173442560388, df: 43, power: 0.1488149502190872,
+         n_objects: 8619, n_recordings: 44}
+      - {criterion: "PE1 lambda_interval (fast_or_small), lower 95% limit >= 10.0 ms", endpoint: PE1,
+         cell: faod_pku_ts, noise: worst_case, "true": 20.0, se: 2.078173442560388, df: 43, power: 0.99614011290289,
+         n_objects: 8619, n_recordings: 44}
+      - {criterion: "PE1 identity (fast_or_small), upper 95% limit <= 0.05 nats", endpoint: PE1, cell: faod_pku_ts,
+         noise: worst_case, "true": 0.0, se: 0.1871838320032063, df: 43, power: 0.043663037255250114, n_objects: 8619,
+         n_recordings: 44}
+    PE2:
+      - {criterion: "PE2 proxy: mean identity value at k = 1, one-sided 0.025 / 3", endpoint: PE2, cell: era_dsec_hr,
+         noise: paired, se: 0.004187232055636192, df: 12, smallest_detectable_80: 0.015292116467340213,
+         n_objects: 2658, n_recordings: 13, note: "cells trained after registration: no demotion"}
+      - {criterion: "PE2 proxy: mean identity value at k = 1, one-sided 0.025 / 3", endpoint: PE2, cell: era_dsec_hr,
+         noise: worst_case, se: 0.023997668053167148, df: 12, smallest_detectable_80: 0.08764146097889115,
+         n_objects: 2820, n_recordings: 13, note: "cells trained after registration: no demotion"}
+      - {criterion: "PE2 proxy: mean identity value at k = 1, one-sided 0.025 / 3", endpoint: PE2, cell: era_pku_s0,
+         noise: paired, se: 0.002812093421914031, df: 43, smallest_detectable_80: 0.009396107780797018,
+         n_objects: 20410, n_recordings: 44, note: "cells trained after registration: no demotion"}
+      - {criterion: "PE2 proxy: mean identity value at k = 1, one-sided 0.025 / 3", endpoint: PE2, cell: era_pku_s0,
+         noise: worst_case, se: 0.051935916146363156, df: 43, smallest_detectable_80: 0.17353458530318447,
+         n_objects: 21758, n_recordings: 44, note: "cells trained after registration: no demotion"}
+      - {criterion: "PE2 proxy: mean identity value at k = 1, one-sided 0.025 / 3", endpoint: PE2, cell: faod_pku_ts,
+         noise: paired, se: 0.005764050995918466, df: 43, smallest_detectable_80: 0.019259546638673523,
+         n_objects: 20410, n_recordings: 44, note: "cells trained after registration: no demotion"}
+      - {criterion: "PE2 proxy: mean identity value at k = 1, one-sided 0.025 / 3", endpoint: PE2, cell: faod_pku_ts,
+         noise: worst_case, se: 0.0951494022868753, df: 43, smallest_detectable_80: 0.317924729028873,
+         n_objects: 21758, n_recordings: 44, note: "cells trained after registration: no demotion"}
+    PE7:
+      - {criterion: "PE7(b) spread ratio, upper 95% limit <= 1.1", endpoint: PE7, cell: era_dsec_hr,
+         noise: split_half, "true": 1.0, se: 0.0676156499166686, df: 12, power: 0.2283169238491009, n_objects: 2820,
+         n_recordings: 13}
+      - {criterion: "PE7(b) spread ratio, upper 95% limit <= 1.1", endpoint: PE7, cell: era_pku_s0, noise: split_half,
+         "true": 1.0, se: 0.023899551346024655, df: 43, power: 0.9724240788373383, n_objects: 21758, n_recordings: 44}
+      - {criterion: "PE7(b) spread ratio, upper 95% limit <= 1.1", endpoint: PE7, cell: faod_pku_ts,
+         noise: split_half, "true": 1.0, se: 0.016711595187227923, df: 43, power: 0.9996834886394684,
+         n_objects: 21758, n_recordings: 44}
+    PE4:
+      - {criterion: "gate B proxy (fast): estimate >= 1.0 and lower 97.5% limit > 0", endpoint: PE4,
+         cell: era_dsec_hr, noise: bootstrap_ap75, "true": 2.0, se: 6.058201576305546, df: 12,
+         power: 0.04464105303234722, n_recordings: 13, positives: 455,
+         note: "SE = sqrt(2) x the sync-arm stratum AP75 SE, points"}
+      - {criterion: "gate B proxy (fast_or_small): estimate >= 1.0 and lower 97.5% limit > 0", endpoint: PE4,
+         cell: era_dsec_hr, noise: bootstrap_ap75, "true": 2.0, se: 7.694184807340866, df: 12,
+         power: 0.03954731976034176, n_recordings: 13, positives: 5189,
+         note: "SE = sqrt(2) x the sync-arm stratum AP75 SE, points"}
+      - {criterion: "gate B proxy (fast): estimate >= 1.0 and lower 97.5% limit > 0", endpoint: PE4, cell: era_pku_s0,
+         noise: bootstrap_ap75, "true": 2.0, se: 2.687306184971135, df: 43, power: 0.10502511354555932,
+         n_recordings: 44, positives: 4660, note: "SE = sqrt(2) x the sync-arm stratum AP75 SE, points"}
+      - {criterion: "gate B proxy (fast_or_small): estimate >= 1.0 and lower 97.5% limit > 0", endpoint: PE4,
+         cell: era_pku_s0, noise: bootstrap_ap75, "true": 2.0, se: 1.7468531048764642, df: 43,
+         power: 0.194086080945314, n_recordings: 44, positives: 31515,
+         note: "SE = sqrt(2) x the sync-arm stratum AP75 SE, points"}
+      - {criterion: "gate B proxy (fast): estimate >= 1.0 and lower 97.5% limit > 0", endpoint: PE4,
+         cell: faod_pku_ts, noise: bootstrap_ap75, "true": 2.0, se: 3.2812576363081005, df: 43,
+         power: 0.08328226190618149, n_recordings: 44, positives: 4660,
+         note: "SE = sqrt(2) x the sync-arm stratum AP75 SE, points"}
+      - {criterion: "gate B proxy (fast_or_small): estimate >= 1.0 and lower 97.5% limit > 0", endpoint: PE4,
+         cell: faod_pku_ts, noise: bootstrap_ap75, "true": 2.0, se: 1.9837342742845305, df: 43,
+         power: 0.15942976249287977, n_recordings: 44, positives: 31515,
+         note: "SE = sqrt(2) x the sync-arm stratum AP75 SE, points"}
+    PE3:
+      - {criterion: "PE3 projected SE of the pooled log lambda_ratio <= 0.07", endpoint: PE3, cell: era_dsec_hr,
+         noise: paired, se: 0.011076766379758277, se_max: 0.07, ok: true, dataset: dsec}
+      - {criterion: "PE3 projected SE of the pooled log cost_ratio <= 0.07", endpoint: PE3, cell: era_dsec_hr,
+         noise: paired, se: 0.19128943264432938, se_max: 0.07, ok: false, dataset: dsec}
+      - {criterion: "PE3 projected SE of the pooled log lambda_ratio <= 0.07", endpoint: PE3, cell: era_pku_s0,
+         noise: paired, se: 0.006234943455247337, se_max: 0.07, ok: true, dataset: pku}
+      - {criterion: "PE3 projected SE of the pooled log cost_ratio <= 0.07", endpoint: PE3, cell: era_pku_s0,
+         noise: paired, se: 0.09589788576518657, se_max: 0.07, ok: false, dataset: pku}
+      - {criterion: "PE3 projected SE of the pooled log lambda_ratio <= 0.07", endpoint: PE3, cell: faod_pku_ts,
+         noise: paired, se: 0.006471747884341949, se_max: 0.07, ok: true, dataset: pku}
+      - {criterion: "PE3 projected SE of the pooled log cost_ratio <= 0.07", endpoint: PE3, cell: faod_pku_ts,
+         noise: paired, se: 0.08995322098170075, se_max: 0.07, ok: false, dataset: pku}
+
+  # ---------------------------------------------------------------- post-registration values (written once, dated)
+  gate_u: {level_cap: 2}                    # null or 2, from the pilot projection (SE of log kappa > 0.07); written
+                                            # 2026-11-26 from results/pilot_20261126_060855/pilot.json: SE(log kappa)
+                                            # 2.0139 on 9 pilot recordings of era_pku_s0, projected to 44 recordings 0.9108
+  pe6_demoted: false                        # blinded precision rule on fold 0 of the first trained cell
+  phase2_hashes: registration/phase2_hashes.json
+  blind:
+    dagr_dsec: {manifest: registration/blind_manifest_dagr_dsec.json}   # the digest lives in the manifest file
+  post_registration_record:                 # [{key, value, date}] for each entry above when it is written
+    - {key: gate_u.level_cap, value: 2, date: "2026-11-26"}
+
+# ---------------------------------------------------------------------------------------- cells (analysis view)
+# reference: sync, or lag1 for cells whose synchronous frame lies outside the training pairing (ERA-Det DSEC, DAGr);
+# value_path: an in-distribution frame-withheld path; pool: the cell may enter the random-effects pooling as its own
+# unit. Following the preregistration, the pooled estimate covers only the first cell of each testable PE5 combination,
+# and only when that cell has pool: true; every cell with shift rows is listed in the forest plot (p11.ep_gateu.forest),
+# so pool: true on a cell outside the combinations has no effect. combination: the PE5 combination the cell belongs to.
+cells:
+  era_pku_s0:        {dataset: pku, host: era, mode: step, aligned: false, reference: sync, value_path: false, persistent: false, gate_a: false, recalibration: false, pool: true, combination: era_pku, blind: false, exploratory: null}
+  era_pku_ft:        {dataset: pku, host: era, mode: step, aligned: false, reference: sync, value_path: true, persistent: false, gate_a: false, recalibration: false, pool: false, combination: era_pku, blind: false, exploratory: null}
+  era_pku_ft_s1:     {dataset: pku, host: era, mode: step, aligned: false, reference: sync, value_path: true, persistent: false, gate_a: false, recalibration: false, pool: false, combination: null, blind: false, exploratory: null}
+  era_pku_ft_s2:     {dataset: pku, host: era, mode: step, aligned: false, reference: sync, value_path: true, persistent: false, gate_a: false, recalibration: false, pool: false, combination: null, blind: false, exploratory: null}
+  faod_pku_align:    {dataset: pku, host: faod, mode: step, aligned: true, reference: sync, value_path: false, persistent: false, gate_a: false, recalibration: false, pool: false, combination: null, blind: false, exploratory: null}
+  faod_pku_ts:       {dataset: pku, host: faod, mode: step, aligned: true, reference: sync, value_path: false, persistent: false, gate_a: true, recalibration: false, pool: false, combination: null, blind: false, exploratory: null}
+  faod_pku_ts_persist: {dataset: pku, host: faod, mode: persistent, aligned: true, reference: sync, value_path: false, persistent: true, gate_a: false, recalibration: false, pool: false, combination: null, blind: false, exploratory: null}
+  faod_pku_ts_ft:    {dataset: pku, host: faod, mode: persistent, aligned: true, reference: sync, value_path: true, persistent: true, gate_a: false, recalibration: false, pool: false, combination: null, blind: false, exploratory: null}
+  cafr_pku_s0:       {dataset: pku, host: cafr, mode: stateless, aligned: false, reference: sync, value_path: true, persistent: false, gate_a: false, recalibration: false, pool: true, combination: cafr_pku, blind: false, exploratory: null}
+  cafr_pku_s1:       {dataset: pku, host: cafr, mode: stateless, aligned: false, reference: sync, value_path: true, persistent: false, gate_a: false, recalibration: false, pool: false, combination: null, blind: false, exploratory: null}
+  cafr_pku_s2:       {dataset: pku, host: cafr, mode: stateless, aligned: false, reference: sync, value_path: true, persistent: false, gate_a: false, recalibration: false, pool: false, combination: null, blind: false, exploratory: null}
+  era_dsec_hr:       {dataset: dsec, host: era, mode: step, aligned: false, reference: lag1, value_path: false, persistent: false, gate_a: false, recalibration: true, pool: true, combination: null, blind: false, exploratory: "synchronous frame outside the training pairing: kappa against it is exploratory"}
+  era_dsec_ctaa:     {dataset: dsec, host: era, mode: step, aligned: true, reference: lag1, value_path: false, persistent: false, gate_a: false, recalibration: true, pool: false, combination: null, blind: false, exploratory: "CTAA contrast, descriptive"}
+  era_dsec_noctaa:   {dataset: dsec, host: era, mode: step, aligned: false, reference: lag1, value_path: false, persistent: false, gate_a: false, recalibration: true, pool: true, combination: null, blind: false, exploratory: "synchronous frame outside the training pairing: kappa against it is exploratory"}
+  cafr_dsec:         {dataset: dsec_tomy, host: cafr, mode: stateless, aligned: false, reference: sync, value_path: true, persistent: false, gate_a: false, recalibration: false, pool: true, combination: null, blind: false, exploratory: "forest plot only (Tomy labels, 5 sequences)"}
+  cafr_dsecdet_ft:   {dataset: dsec_det640, host: cafr, mode: stateless, aligned: false, reference: sync, value_path: true, persistent: false, gate_a: false, recalibration: false, pool: true, combination: cafr_dsec, blind: false, exploratory: null}
+  cafr_dsecdet_rel:  {dataset: dsec_det640, host: cafr, mode: stateless, aligned: false, reference: sync, value_path: false, persistent: false, gate_a: false, recalibration: false, pool: false, combination: null, blind: false, exploratory: "acceptance reference of cafr_dsecdet_ft"}
+  era_dsec_hr_ft:    {dataset: dsec, host: era, mode: step, aligned: false, reference: sync, value_path: true, persistent: false, gate_a: false, recalibration: false, pool: false, combination: null, blind: false, exploratory: "conditional gate C fallback"}
+  dagr_dsec:         {dataset: dsec_dagr, host: dagr, mode: stateless, aligned: false, reference: lag1, value_path: false, persistent: false, gate_a: false, recalibration: false, pool: false, combination: null, blind: true, exploratory: "DAGr pairs the window ending at t_i with image i-1: kappa against the synchronous frame is exploratory"}
+
+# ---------------------------------------------------------------------------------------- PE5 set (E13, DAGr facts)
+combinations:
+  era_pku:   {cells: [era_pku_s0, era_pku_ft], require_all: true}
+  cafr_pku:  {cells: [cafr_pku_s0], require_all: true}
+  cafr_dsec: {cells: [cafr_dsecdet_ft], require_all: true}
+excluded:
+  era_dsec:  {cells: [era_dsec_hr, era_dsec_noctaa], reason: "frame at the window start in training (lag 1)"}
+  dagr_dsec: {cells: [dagr_dsec], reason: "DAGr pairs the window ending at t_i with image i-1 (dagr_facts.md)"}
+forest_only: [cafr_dsec]
+aligned: [faod_pku_align, faod_pku_ts, era_dsec_ctaa]
+
+# ---------------------------------------------------------------------------------------- paired contrasts
+# fast-stratum inherited latency, paired by recording with a jackknife-t interval
+contrasts:
+  - {a: faod_pku_align, b: faod_pku_ts, k: 1, reference: sync, role: H6}
+  - {a: era_dsec_noctaa, b: era_dsec_ctaa, k: 2, reference: lag1, role: support}
+  - {a: faod_pku_ts, b: faod_pku_ts_persist, k: 1, reference: sync, role: sensitivity}
+
+# ---------------------------------------------------------------------------------------- endpoints
+# scripts/analyze.py calls p11.<module>.<function>(ctx, spec) in this order. criteria name registration keys.
+# order: position in the fixed testing sequence (PE1 gatekeeper, PE4, C1, C2, R1) or null.
+endpoints:
+  PE1:
+    module: report
+    function: gate_a_endpoint
+    alpha: 0.025
+    naming: none
+    level: 0.95
+    cell: faod_pku_ts
+    cells: [faod_pku_ts]
+    sensitivity: [faod_pku_ts_persist]
+    k: 1
+    simex: true
+    criteria: {latency_min: smallest_latency_ms, identity_max: identity_ce_max, version: gate_a}
+    gatekeeper: true
+    order: 1
+  H6:
+    module: report
+    function: h6_endpoint
+    alpha: 0.025
+    naming: none
+    level: 0.95
+    contrast: {a: faod_pku_align, b: faod_pku_ts, k: 1, reference: sync}
+    cells: [faod_pku_align, faod_pku_ts]
+    simex: true
+    criteria: {lower_above: 0.0, without_removing: PE1}
+    order: null
+  PE7:
+    module: ep_h1
+    function: run
+    alpha: 0.025
+    naming: holm
+    level: 0.95
+    detectors:
+      era:  {cells: [era_pku_s0]}
+      faod: {cells: [faod_pku_ts], ks: [1], extra: {cells: [faod_pku_ts_persist], ks: [2, 3, 4]}}
+      cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: seeds, fallback: [cafr_dsecdet_ft]}
+    control_cells: {era: [era_pku_s0], faod: [faod_pku_ts], cafr: [cafr_pku_s0], cafr_fallback: [cafr_dsecdet_ft]}
+    criteria: {spread_ratio_max: spread_ratio_max, min_rho: min_rho, min_objects: min_objects, sigma_j: sigma_j}
+    order: null
+  S1:
+    module: ep_value
+    function: identity_bound
+    alpha: 0.025
+    naming: none
+    level: 0.95
+    detectors:
+      era:  {cells: [era_pku_s0]}
+      faod: {cells: [faod_pku_ts]}
+      cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: seeds}
+    k: 1
+    stratum: fast
+    descriptive: {cells: [era_dsec_hr, era_dsec_ctaa, era_dsec_noctaa], k: 2, reference: lag1}
+    criteria: {identity_max: identity_ce_max, min_objects: min_objects}
+    order: null
+  PE2:
+    module: ep_value
+    function: identity_value
+    alpha: 0.025
+    naming: graph
+    level: 0.95
+    detectors:
+      cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: seeds}
+      era:  {cells: [era_pku_ft]}
+      faod: {cells: [faod_pku_ts_ft]}
+    ks: [1, 2, 3, 4]
+    criteria: {theta0: 0.0, min_rho: min_rho, min_objects: min_objects}
+    order: null
+  PE3:
+    module: ep_h3
+    function: run
+    alpha: 0.05
+    naming: holm
+    level: 0.90
+    detectors:
+      era:  {cells: [era_pku_s0]}
+      faod: {cells: [faod_pku_ts_persist]}
+      cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: seeds}
+    simex: true
+    criteria: {margin: kappa_margin, bins: h3_bins, terciles: size_terciles, demoted: h3_demoted, k1_excluded: k1_excluded}
+    order: null
+  PE8:
+    module: ep_value
+    function: h4
+    alpha: 0.025
+    naming: holm
+    level: 0.95
+    detectors:
+      cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: seeds}
+      era:  {cells: [era_pku_ft]}
+      faod: {cells: [faod_pku_ts_ft]}
+    # detectors without a withheld path report both staleness costs per bin, descriptively (preregistration PE8)
+    staleness_cells: [era_pku_s0, faod_pku_align, faod_pku_ts, faod_pku_ts_persist]
+    criteria: {bins: h4_bins, correction: bonferroni_bins}
+    order: null
+  PE6:
+    module: ep_pe6
+    function: run
+    alpha: 0.05
+    naming: none
+    level: 0.90
+    detectors:
+      cafr: {cells: [cafr_pku_s0]}
+      era:  {cells: [era_pku_ft]}
+    descriptive: [cafr_pku_s1, cafr_pku_s2]
+    rho_loc_detectors:
+      cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: seeds}
+      era:  {cells: [era_pku_ft]}
+      faod: {cells: [faod_pku_ts_ft]}
+    criteria: {margin: kappa_margin, bins: pe6_bin_edges, lambda0_max_shift: pe6_lambda0_max_shift,
+               coverage: pe6_coverage_ok, demoted: pe6_demoted, bootstrap: bootstrap}
+    order: null
+  PE5:
+    module: ep_gateu
+    function: run
+    alpha: 0.05
+    naming: holm
+    level: 0.90
+    combinations: [era_pku, cafr_pku, cafr_dsec]
+    control_k: 2
+    criteria: {margin: kappa_margin, testability: testability_lambda_shift_min, paste_app_max: paste_app_max,
+               bias_share_min: bias_share_min, factor: kappa_factor, level_cap: gate_u}
+    parts: {S5: {level: 0.90, margin: kappa_margin}}
+    order: null
+  PE4:
+    module: gateb
+    function: run
+    alpha: 0.025
+    naming: hochberg
+    level: 0.95
+    detectors:
+      era:  {cells: [era_pku_ft, era_pku_ft_s1, era_pku_ft_s2], pool: mean_accepted}
+      cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: mean_completed}
+      faod: {cells: [faod_pku_ts_ft]}
+    ks: [1, 2, 3, 4]
+    policy: per_output
+    comparators: [shared, fixed_split]
+    baseline: always_frame
+    criteria: {ap75_gain_min: ap75_gain_min, overall_ap_drop_max: overall_ap_drop_max, shared_weights: shared_weights,
+               bins: lambda_bin_edges, rho_hat: rho_hat}
+    order: 2
+  S2:
+    module: ep_age
+    function: run
+    alpha: 0.05
+    naming: none
+    level: 0.90
+    cells: [era_pku_s0, era_pku_ft, era_pku_ft_s1, era_pku_ft_s2, faod_pku_align, faod_pku_ts, faod_pku_ts_persist,
+            faod_pku_ts_ft, cafr_pku_s0, cafr_pku_s1, cafr_pku_s2, era_dsec_hr, era_dsec_ctaa, era_dsec_noctaa,
+            cafr_dsec, cafr_dsecdet_ft, era_dsec_hr_ft]
+    secondary_cells: [dagr_dsec]
+    must_hold_on: faod_pku_ts
+    label_cell: era_pku_s0
+    value_detectors: [cafr, era, faod]
+    criteria: {band: averages_hide_band, latency_min: smallest_latency_ms, most_objects_share: most_objects_share,
+               low_disp_band: low_disp_band}
+    order: null
+  C1:
+    module: gatec
+    function: c1
+    alpha: 0.025
+    naming: none
+    level: 0.95
+    cell: cafr_dsecdet_ft
+    fallback: era_dsec_hr_ft
+    class_threshold_cell: cafr_pku_s0
+    class_threshold_ks: [1, 2, 3, 4]   # ages of the four single-fold fits (the PE4 build on PKU-DAVIS-SOD)
+    ks: [1, 2, 3]
+    requires: [PE4]
+    criteria: {overall_ap_drop_max: overall_ap_drop_max, bins: pe6_bin_edges}
+    order: 3
+  C2:
+    module: gatec
+    function: c2
+    alpha: 0.025
+    naming: none
+    level: 0.95
+    cell: cafr_dsecdet_ft
+    k: 1
+    secondary_cells: {faod: faod_pku_ts_ft}   # FAOD's gross lag cut on PKU-DAVIS-SOD (secondary, no timing)
+    requires: [C1]
+    criteria: {lag_cut_min: c2_min_ms}
+    order: 4
+  EM:
+    module: errmodel
+    function: error_model
+    alpha: null
+    naming: none
+    level: 0.95
+    cell: cafr_dsecdet_ft
+    check_cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2]
+    check_name: cafr_pku               # error_model_cafr_pku.json: the sign-check model, seeds pooled
+    check_rule_cell: cafr_pku_s0       # switching of the sign-check model by the rule fitted on seed 0 (route (i))
+    criteria: {}
+    order: null
+  R1:
+    module: errmodel
+    function: sim_endpoint
+    alpha: 0.025
+    naming: none
+    level: 0.95
+    cell: cafr_dsecdet_ft
+    requires: [PE4, C1]
+    after: C2
+    criteria: {}
+    order: 5
+  STITCH:
+    module: gateb
+    function: stitching
+    alpha: null
+    naming: none
+    level: 0.95
+    ks: [0, 1, 2]
+    detectors:
+      era:  {cells: [era_pku_ft, era_pku_ft_s1, era_pku_ft_s2], pool: mean_accepted}
+      cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: mean_completed}
+      faod: {cells: [faod_pku_ts_ft]}
+    criteria: {}
+    order: null
+  SEC_B:
+    module: gateb_secondary
+    function: run
+    alpha: null
+    naming: none
+    level: 0.95
+    detectors:
+      era:  {cells: [era_pku_ft, era_pku_ft_s1, era_pku_ft_s2], pool: mean_accepted}
+      cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: mean_completed}
+      faod: {cells: [faod_pku_ts_ft]}
+    criteria: {}
+    order: null
+  SEC_PE7:
+    module: ep_h1
+    function: delivered
+    alpha: null
+    naming: none
+    level: 0.95
+    detectors:
+      era:  {cells: [era_pku_s0]}
+      faod: {cells: [faod_pku_ts], ks: [1], extra: {cells: [faod_pku_ts_persist], ks: [2, 3, 4]}}
+      cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: seeds, fallback: [cafr_dsecdet_ft]}
+    criteria: {old_iou_max: 0.3, match_iou: 0.5, share_max: 0.10}
+    order: null
+
+# ---------------------------------------------------------------------------------------- claim table
+# Rows of the preregistration's claim table (section 8). A clause is written only if its own endpoint passes;
+# otherwise it takes the fallback wording below (p11/claims.py holds the rules). [X], [k] and [n] are filled from the
+# results.
+claims:
+  - id: T1
+    where: title
+    clause: "stay reliable for classification but bias localization"
+    endpoints: [S1, PE2, PE7]
+    fallbacks:
+      little: "Stale frames cost classification little but bias localization in RGB-event object detection"
+      bias_only: "Stale frames bias localization in RGB-event object detection"
+      registration_title: "Stale frames in RGB-event object detection: per-output value, displacement thresholds and a cross-detector test of shift equivalence"
+  - id: A1
+    where: abstract
+    clause: "keeps improving classification"
+    endpoints: [PE2]
+    fallbacks:
+      name: "keeps improving classification on [n]"
+      costs_little: "costs classification little"
+  - id: A2
+    where: abstract
+    clause: "shifting, not scattering, boxes towards where objects were"
+    endpoints: [PE7, SEC_PE7]
+    fallbacks:
+      pulling: "pulling boxes towards where objects were"
+      methods_candidates: "Methods states that the boxes are candidate outputs"
+  - id: A3
+    where: abstract
+    clause: "in three detectors, one trained for temporal alignment"
+    endpoints: [PE1]
+    fallbacks: {}
+  - id: A4
+    where: abstract
+    clause: "Displacement relative to object size, not frame age, decides when this bias outweighs the frame's localization benefit"
+    endpoints: [PE3]
+    fallbacks:
+      sets_shift: "Displacement relative to object size, not frame age, sets the size of this shift"
+      drop_age: "Displacement relative to object size decides when this bias outweighs the frame's localization benefit"
+      drop_size: "Displacement, not frame age, decides when this bias outweighs the frame's localization benefit"
+      size_range: "Displacement relative to object size, not frame age, decides when this bias outweighs the frame's localization benefit, for objects of [n]"
+  - id: A5
+    where: abstract
+    clause: "at a threshold predicted from separately measured error scales"
+    endpoints: [PE6]
+    fallbacks:
+      route_i: "predicted, without stale frames, from the frame's value and the detector's response to a translated frame"
+      measured: "at a threshold measured on each detector"
+  - id: A6
+    where: abstract
+    clause: "outperforms, on fast objects, the best shared weighting and the fixed split"
+    endpoints: [PE4]
+    fallbacks: {}
+  - id: A7
+    where: abstract
+    clause: "transfers to a second dataset"
+    endpoints: [C1]
+    fallbacks: {}
+  - id: A8
+    where: abstract
+    clause: "shortens the simulated reaction distance to crossing pedestrians by [X] m"
+    endpoints: [R1, C2]
+    fallbacks:
+      lag_cut: "cuts the inherited lag of fast objects by [X] ms net of its added computation"
+  - id: A9
+    where: abstract
+    clause: "we show in three detectors"
+    endpoints: [PE2, PE7]
+    fallbacks:
+      name: "we show in [n]"
+      split: "split the sentence in two, each naming the detectors that pass"
+  - id: A10
+    where: abstract
+    clause: "from event-estimated displacement"
+    endpoints: [PE4]
+    fallbacks: {}
+  - id: I1
+    where: P3
+    clause: "this division of labour moves with each object's displacement"
+    endpoints: [PE8, PE3]
+    fallbacks:
+      restrict: "on [n], this division of labour moves with each object's displacement"
+  - id: I2
+    where: P3
+    clause: "Averages hide this conflict: it concerns only objects that move far relative to their size, and most objects move a small fraction of their size per frame interval"
+    endpoints: [S2, S4, S3, PE8]
+    fallbacks:
+      localization_cost: "Averages hide the localization cost"
+      drop_hide: "This conflict concerns only objects that move far relative to their size, and most objects move a small fraction of their size per frame interval"
+      drop_far: "Averages hide this conflict, and most objects move a small fraction of their size per frame interval"
+      drop_most: "Averages hide this conflict: it concerns only objects that move far relative to their size"
+  - id: I3
+    where: P5
+    clause: "keeps improving classification up to [X] ms"
+    endpoints: [PE2]
+    fallbacks:
+      name: "keeps improving classification up to [X] ms on [n]"
+      costs_little: "costs classification little"
+  - id: I4
+    where: P5
+    clause: "pulling each box towards where the object was"
+    endpoints: [PE7]
+    fallbacks:
+      name: "on [n], pulling each box towards where the object was"
+  - id: I5
+    where: P5
+    clause: "The pull is a bias rather than noise: its mean grows with displacement while its spread stays near the synchronous level"
+    endpoints: [PE7]
+    fallbacks:
+      mean_only: "The pull is a bias: its mean grows with displacement"
+  - id: I6
+    where: P5
+    clause: "narrows this bias without removing it"
+    endpoints: [H6, PE1]
+    fallbacks:
+      leaves: "leaves this bias"
+  - id: I7
+    where: P5
+    clause: "at one frame interval, the boxes of fast objects still lag by [X] ms"
+    endpoints: [PE1]
+    fallbacks:
+      fast_or_small: "at one frame interval, the boxes of fast or small objects still lag by [X] ms"
+  - id: I8
+    where: P5
+    clause: "The object's displacement relative to its size, not the frame's age, sets this cost"
+    endpoints: [PE3]
+    fallbacks:
+      sets_pull: "The object's displacement relative to its size, not the frame's age, sets this pull"
+      drop_age: "The object's displacement relative to its size sets this cost"
+      drop_size: "The object's displacement, not the frame's age, sets this cost"
+      size_range: "The object's displacement relative to its size, not the frame's age, sets this cost for objects of [n]"
+  - id: I9
+    where: P5
+    clause: "With no fitted parameter, a stale frame costs localization as much as the synchronous frame translated by each object's displacement, in each of the [X] detector-dataset combinations without event-driven alignment"
+    endpoints: [PE5]
+    fallbacks:
+      level2: "in [k] of the [X] combinations"
+      level3: "report only the bias share and the effect of alignment"
+  - id: I10
+    where: P5
+    clause: "The displacement at which the frame starts to harm localization therefore follows from separately measured error scales"
+    endpoints: [PE6, PE5]
+    fallbacks:
+      route_i: "The displacement at which the frame starts to harm localization is predicted, without stale frames, from the frame's value and the detector's response to a translated frame"
+      measured: "The displacement at which the frame starts to harm localization is measured on each detector"
+      no_therefore: "The displacement at which the frame starts to harm localization follows from separately measured error scales"
+  - id: I11
+    where: P5
+    clause: "on each detector, it is smaller than its counterpart for classification"
+    endpoints: [PE8]
+    fallbacks:
+      n_detectors: "on [n] detectors, it is smaller than its counterpart for classification"
+  - id: I12
+    where: P5
+    clause: "outperforms, on fast objects, the best shared weighting and the fixed split that takes the class with the frame and the box without it"
+    endpoints: [PE4]
+    fallbacks: {}
+  - id: I13
+    where: P5
+    clause: "It transfers to the DSEC dataset, where it cuts the inherited lag of fast objects by [X] ms net of its added computation"
+    endpoints: [C1, C2]
+    fallbacks:
+      no_lag: "It transfers to the DSEC dataset"
+  - id: I14
+    where: P5
+    clause: "in a simulation driven by the measured errors, it shortens the reaction distance to crossing pedestrians by [X] m"
+    endpoints: [R1]
+    fallbacks: {}
+  - id: U1
+    where: P3
+    clause: "Wherever the frame harms localization but still helps classification, the two outputs want opposite decisions, and any shared decision gives up accuracy in one of them"
+    endpoints: [PE8]
+    fallbacks: {}
+  - id: U2
+    where: P4
+    clause: "The translated frame contains no old image, so comparing it with the stale frame separates displacement from every other effect of age"
+    endpoints: [S5]
+    fallbacks:
+      appearance: "The translated frame contains no old image, so comparing it with the stale frame separates displacement from the change in appearance"
+  - id: U3
+    where: P4
+    clause: "The event input stays fixed across these passes, and so does any recurrent state at one frame interval"
+    endpoints: [PE1]
+    fallbacks:
+      persistent_only: "FAOD statements about two or more intervals use persistent-lag values only"

@@ -1,0 +1,129 @@
+# Training entries of the weights trained in this study (implementation contract, section 6.3). Read by
+# hosts/era/train_era_dropout.py, hosts/faod/train_faod_dropout.py and hosts/cafr/train_cafr.py through scripts/p11.py
+# STAGE=train; every stage refuses to start while registration.frozen is false (config/analysis.yaml).
+# Paths: absolute, or relative to P11_ROOT (/root/autodl-tmp/paper11); {seed} is replaced by the seed.
+# Values marked REGISTER are the schedules registered in the preregistration (section 4; contract open questions 2
+# and 3, settled by the author's session on 2026-11-25). Dropout (all entries): per sample and time step u ~ U(0, 1);
+# u < p_frame gives the blank frame, p_frame <= u < p_frame + p_events gives all-zero events, never both at one step
+# (p11.probecommon.dropout_plan).
+
+era_pku_ft:                       # ERA-Det dropout fine-tunes from the released PKU-DAVIS-SOD seed-0 weights
+  host: era
+  dataset: pku
+  seeds: [0, 1, 2]
+  init:
+    - /root/autodl-tmp/flex_runs/sod_era_s0/checkpoints/step=5000.ckpt
+    - /root/autodl-fs/ERA-Flex_results/weights/sod_era_s0.pth
+  recipe: sod_era                 # its own frame-lag schedule stays (lag 0 with probability 0.5, else 1..4)
+  overrides: [training.class_map=null, model.era.recalibrate=false]
+  data: /root/autodl-tmp/PKU_SOD
+  max_steps: 2000                 # REGISTER: 2,000 steps of the PKU-DAVIS-SOD recipe, recalibration off
+  batch: null                     # null: the recipe's own value
+  lr: null                        # null: the recipe's own value
+  workers: 8                      # DataLoader workers (hardware.num_workers.train), which set the stream composition;
+                                  # scripts/p11.py passes --workers; p11_train.json and the sidecar record it
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: era_pixel_mean     # BGR fill p11.probecommon.ERA_BLANK_BGR (zero after normalization)
+  stale_schedule: null            # the recipe's schedule is used as it is; the sidecar records it
+  run_dir: runs/era_pku_ft_s{seed}
+  export: weights/era_pku_ft_s{seed}.ckpt
+  gpu_hours_cap: null
+
+faod_pku_ts_ft:                   # FAOD Align + Time Shift dropout fine-tune, Time Shift kept on
+  host: faod
+  dataset: pku
+  seeds: [0]
+  init:
+    - /root/autodl-tmp/paper11/harness/external/faod_weights/pku_davis_sod_time_shift.ckpt
+  recipe: pku_fusion
+  overrides: [dataset=pku_fusion, +experiment/pku_fusion=base.yaml, training.lr_scheduler.pct_start=0.05]
+  data: /root/autodl-tmp/paper11/FAOD_data/PKU-DAVIS-SOD/freq_1.0_1.0
+  max_steps: 20000                # REGISTER: 20,000 steps
+  batch: 4                        # REGISTER
+  lr: 5.0e-5                      # REGISTER: peak learning rate
+  unpair_prob: 0.5                # Time Shift probability kept at FAOD's 0.5
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: train_frame_mean   # per-channel mean of the training frames (hosts/faod/faod_frame_mean.py)
+  frame_mean: weights/faod_train_frame_mean.json
+  stale_schedule: null            # FAOD's own Time Shift drift stays; the sidecar records it
+  subset: null                    # path of a registered hashed subset list (hosts/faod/faod_subset.py) when df -h shows
+                                  # less than about 90 GB for the training set; null: the full training split
+  run_dir: runs/faod_pku_ts_ft
+  export: weights/faod_pku_ts_ft.ckpt
+  gpu_hours_cap: null
+
+cafr_pku:                         # CAFR (FRN) trained on the PKU-DAVIS-SOD dataset in this study, three seeds
+  host: cafr
+  dataset: pku
+  seeds: [0, 1, 2]
+  init: imagenet                  # ImageNet ResNet-50 in the frame branch (FRN's own pretrained path)
+  init_file: harness/external/weights/frn/resnet50-19c8e357.pth
+  data: /root/autodl-tmp/PKU_SOD
+  epochs: 20                      # REGISTER: 20 epochs
+  sod_stride: 5                   # every fifth labelled time
+  window_ms: 50
+  batch: null                     # null: FRN's training default
+  lr: null                        # null: FRN's training default
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: zeros_after_norm   # the zeroed frame of FRN's own training
+  internal_blanking: false        # FRN's built-in frame blanking is replaced by the dropout above
+  stale_schedule: {lags: [0, 1, 2, 3, 4], probs: [0.5, 0.125, 0.125, 0.125, 0.125]}   # REGISTER: 0 to 160 ms
+  run_dir: runs/cafr_pku_s{seed}
+  export: runs/cafr_pku_s{seed}/final.pt
+  gpu_hours_cap: null
+
+cafr_dsecdet_ft:                  # CAFR DSEC-Det fine-tune from the released DSEC weights, one seed
+  host: cafr
+  dataset: dsec_det
+  seeds: [0]
+  init:
+    - /root/autodl-tmp/paper11/harness/external/weights/frn/frn_dsec.pt
+  data: /root/autodl-tmp/DSEC
+  labels_root: /root/autodl-tmp/paper11/labels/dsecdet_frn   # scripts/dsecdet_to_frn_csv.py (41 training sequences)
+  window_ms: 50                   # event window of each training sample (the wrapper's default, on record)
+  max_iters: null                # REGISTER: fixed from the measured speed (--stop-after 200) before training, so
+                                  # that the run takes at most gpu_hours_cap GPU hours
+  gpu_hours_cap: 8
+  batch: null                     # null: FRN's training default
+  lr: null                        # null: FRN's training default
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: zeros_after_norm
+  internal_blanking: false
+  ignore_iou: 0.4                 # anchors overlapping an ignore region (classes outside the map) at IoU >= 0.4
+  stale_schedule: {lags: [0, 1, 2, 3], probs: [0.5, 0.1666666667, 0.1666666667, 0.1666666666]}   # REGISTER: 0 to 150 ms
+  run_dir: runs/cafr_dsecdet_ft
+  export: runs/cafr_dsecdet_ft/final.pt
+
+era_dsec_hr_ft:                   # conditional gate C fallback: trained only if cafr_dsecdet_ft fails acceptance
+  host: era
+  dataset: dsec
+  conditional: true
+  seeds: [0]
+  init:
+    - /root/autodl-tmp/flex_runs/era_flex_hr_s0/checkpoints/step=3000.ckpt
+    - /root/autodl-fs/ERA-Flex_results/era_flex_hr_s0.pth
+    - /root/autodl-fs/ERA-Flex_results/weights/era_flex_hr_s0.pth
+  recipe: era_flex_hr
+  overrides: []                   # settled when the fallback is triggered
+  data: /root/autodl-tmp/DSEC
+  max_steps: null                 # REGISTER if triggered: the schedule of the DSEC-Det fine-tune, at most 8 GPU hours
+  gpu_hours_cap: 8
+  batch: null
+  lr: null
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: era_pixel_mean
+  # Its DSEC loader with a frame-lag schedule is not written in this round (brief decision 13): the wrapper raises
+  # NotImplementedError for this entry until it is needed.
+  stale_schedule: {lags: [0, 1, 2, 3], probs: [0.5, 0.1666666667, 0.1666666667, 0.1666666666]}
+  run_dir: runs/era_dsec_hr_ft_s{seed}
+  export: weights/era_dsec_hr_ft.ckpt

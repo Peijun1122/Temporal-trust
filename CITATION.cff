@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "temporal-trust"
+type: software
+authors:
+  - family-names: Shi
+    given-names: Peijun
+    affiliation: Universiti Malaya
+repository-code: "https://github.com/Peijun1122/temporal-trust"
+license: Apache-2.0
+preferred-citation:
+  type: article
+  title: "Multisensor object detectors learn how far to trust stale inputs"
+  status: in-preparation
+  authors:
+    - family-names: Shi
+      given-names: Peijun
+      affiliation: Universiti Malaya
+    - family-names: Chow
+      given-names: Chee-Onn
+      affiliation: Universiti Malaya
+    - family-names: Wong
+      given-names: Wei Ru
+      affiliation: Universiti Malaya

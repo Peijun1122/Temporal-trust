@@ -1,0 +1,398 @@
+# Paper 11 exploratory pilot (label-free temporal calibration): probe cells, analysis cells and roots.
+# Read by xscripts/x11.py (probe and training jobs), xscripts/xcal_run.py, xscripts/xmon_run.py and xscripts/xap_run.py.
+# analysis_cells may carry internal_delay_frames for a cell the criteria do not list (follow-up cells).
+# These cells never appear in config/cells.yaml. Outputs go below $P11_ROOT/explore/ (shards,
+# results, registration) and $P11_ROOT/runs/explore/ (training). Frozen together with
+# config/xcal_criteria.yaml and config/training_explore.yaml by xscripts/xfreeze.py.
+schema: xcal.explore.v1
+roots:
+  dumps: explore/dumps
+  results: explore/results
+  registration: explore/registration
+training_config: config/training_explore.yaml
+pilot_training: [cafr_pku_fix0, cafr_pku_fix2]
+
+# Probe cells. Keys read by scripts/p11.py probe_job / jobs_for / not_ready / resolve_ckpt:
+# host, dataset, data, ckpt (list, first existing file wins), args (strings).
+# probe_job adds --dataset pku for CAFR cells by itself.
+cells:
+  x_cafr_fix0_s0:   # CAFR trained on synchronous frames (planted internal delay 0 ms)
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix0_s0/final.pt
+    args: [--stride, "2", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: pilot
+    training: {entry: cafr_pku_fix0, seed: 0}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix2_s0:   # CAFR trained on 80 ms old frames (planted internal delay 80 ms)
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix2_s0/final.pt
+    args: [--stride, "2", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: pilot
+    training: {entry: cafr_pku_fix2, seed: 0}
+    count_cell: null
+    acceptance: null
+  # Follow-up of 2026-11-27, added after the gate verdict (exploratory, not gate cells): the same fix0 and fix2 weights
+  # probed at stride 1, because the label-free lambda_hat (iv) read about 30 percent high at stride 2.
+  x_cafr_fix0_s0_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix0_s0/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: pilot
+    training: {entry: cafr_pku_fix0, seed: 0}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix2_s0_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix2_s0/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: pilot
+    training: {entry: cafr_pku_fix2, seed: 0}
+    count_cell: null
+    acceptance: null
+  # Follow-up of 2026-11-27 (exploratory, not a gate cell): DAGr-S (released dagr_s_50.pth) on DSEC-Det, a fourth
+  # architecture. DAGr pairs the event window ending at t_i with image i-1 in training, so its reference lag is 1 frame.
+  x_dagr_dsec:
+    host: dagr
+    dataset: dsec_dagr
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/weights/dagr/dagr_s_50.pth
+    args: [--stride, "1", --ks, "1,2,3", --arms, "sync,lag", --batch-k, "8", --dets]
+    group: pilot
+    training: null
+    count_cell: null
+    acceptance: null
+  x_cafr_mix_s0:    # registered mixed schedule (frame age 0 with p 0.5, else 1-4), trained 2026-11-26
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/cafr_pku_s0/final.pt
+    args: [--stride, "2", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: pilot
+    training: null
+    count_cell: null
+    acceptance: null
+  x_faod_align_persist:   # FAOD Align released weights, persistent streams k = 0..4; no withheld (no sidecar)
+    host: faod
+    dataset: pku
+    data: /root/autodl-tmp/paper11/FAOD_data/PKU-DAVIS-SOD/freq_1.0_1.0
+    ckpt:
+      - /root/autodl-tmp/paper11/harness/external/faod_weights/pku_davis_sod.ckpt
+    args: [--mode, persistent, --stride, "1", --ks, "1,2,3,4", --arms, "sync,lag", --batch, "32", --dets]
+    group: pilot
+    training: null
+    count_cell: null
+    acceptance: null
+
+  # Confirmatory round (criteria confirm_v3, frozen before these probes; 2026-11-28): CAFR models never probed
+  # before, all at stride 1 with the withheld arms: fix0 and fix2 seeds 1-2, fix1 and fix3 seeds 0-2 (trained after
+  # the v7 freeze) and the registered mixed schedule seeds 1-2 (trained 2026-11-26, never probed).
+  x_cafr_fix0_s1_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix0_s1/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: {entry: cafr_pku_fix0, seed: 1}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix0_s2_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix0_s2/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: {entry: cafr_pku_fix0, seed: 2}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix1_s0_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix1_s0/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: {entry: cafr_pku_fix1, seed: 0}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix1_s1_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix1_s1/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: {entry: cafr_pku_fix1, seed: 1}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix1_s2_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix1_s2/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: {entry: cafr_pku_fix1, seed: 2}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix2_s1_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix2_s1/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: {entry: cafr_pku_fix2, seed: 1}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix2_s2_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix2_s2/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: {entry: cafr_pku_fix2, seed: 2}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix3_s0_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix3_s0/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: {entry: cafr_pku_fix3, seed: 0}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix3_s1_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix3_s1/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: {entry: cafr_pku_fix3, seed: 1}
+    count_cell: null
+    acceptance: null
+  x_cafr_fix3_s2_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_pku_fix3_s2/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: {entry: cafr_pku_fix3, seed: 2}
+    count_cell: null
+    acceptance: null
+  x_cafr_mix_s1_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/cafr_pku_s1/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: null
+    count_cell: null
+    acceptance: null
+  x_cafr_mix_s2_st1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/cafr_pku_s2/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, "sync,lag,withheld,events_withheld", --batch, "8", --dets]
+    group: confirm
+    training: null
+    count_cell: null
+    acceptance: null
+
+  # Analysis B (2026-11-29): CAFR fine-tuned on DSEC-Det with a fixed frame age of 0, 1 or 2 intervals, probed on
+  # the 13 DSEC-Det test sequences at 640 x 480 (stride 1, withheld arms).
+  x_cafr_dsec_fix0_s0:
+    host: cafr
+    dataset: dsec_det640
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_dsec_fix0_s0/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, "sync,lag,withheld,events_withheld", --batch, "4", --dets]
+    group: dsec
+    training: {entry: cafr_dsec_fix0, seed: 0}
+    count_cell: null
+    acceptance: null
+  x_cafr_dsec_fix1_s0:
+    host: cafr
+    dataset: dsec_det640
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_dsec_fix1_s0/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, "sync,lag,withheld,events_withheld", --batch, "4", --dets]
+    group: dsec
+    training: {entry: cafr_dsec_fix1, seed: 0}
+    count_cell: null
+    acceptance: null
+  x_cafr_dsec_fix2_s0:
+    host: cafr
+    dataset: dsec_det640
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_dsec_fix2_s0/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, "sync,lag,withheld,events_withheld", --batch, "4", --dets]
+    group: dsec
+    training: {entry: cafr_dsec_fix2, seed: 0}
+    count_cell: null
+    acceptance: null
+  # seeds 1 and 2 of the three DSEC fine-tunes (queue v13, 2026-11-29): replication of the analysis-B test
+  x_cafr_dsec_fix0_s1:
+    host: cafr
+    dataset: dsec_det640
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_dsec_fix0_s1/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, "sync,lag,withheld,events_withheld", --batch, "4", --dets]
+    group: dsec
+    training: {entry: cafr_dsec_fix0, seed: 1}
+    count_cell: null
+    acceptance: null
+  x_cafr_dsec_fix0_s2:
+    host: cafr
+    dataset: dsec_det640
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_dsec_fix0_s2/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, "sync,lag,withheld,events_withheld", --batch, "4", --dets]
+    group: dsec
+    training: {entry: cafr_dsec_fix0, seed: 2}
+    count_cell: null
+    acceptance: null
+  x_cafr_dsec_fix1_s1:
+    host: cafr
+    dataset: dsec_det640
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_dsec_fix1_s1/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, "sync,lag,withheld,events_withheld", --batch, "4", --dets]
+    group: dsec
+    training: {entry: cafr_dsec_fix1, seed: 1}
+    count_cell: null
+    acceptance: null
+  x_cafr_dsec_fix1_s2:
+    host: cafr
+    dataset: dsec_det640
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_dsec_fix1_s2/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, "sync,lag,withheld,events_withheld", --batch, "4", --dets]
+    group: dsec
+    training: {entry: cafr_dsec_fix1, seed: 2}
+    count_cell: null
+    acceptance: null
+  x_cafr_dsec_fix2_s1:
+    host: cafr
+    dataset: dsec_det640
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_dsec_fix2_s1/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, "sync,lag,withheld,events_withheld", --batch, "4", --dets]
+    group: dsec
+    training: {entry: cafr_dsec_fix2, seed: 1}
+    count_cell: null
+    acceptance: null
+  x_cafr_dsec_fix2_s2:
+    host: cafr
+    dataset: dsec_det640
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_dsec_fix2_s2/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, "sync,lag,withheld,events_withheld", --batch, "4", --dets]
+    group: dsec
+    training: {entry: cafr_dsec_fix2, seed: 2}
+    count_cell: null
+    acceptance: null
+  x_cafr_dsec_fix1_s3:   # spare of x_cafr_dsec_fix1_s1, probed only if its rerun also gives no detections (v16)
+    host: cafr
+    dataset: dsec_det640
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/explore/cafr_dsec_fix1_s3/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, "sync,lag,withheld,events_withheld", --batch, "4", --dets]
+    group: dsec
+    training: {entry: cafr_dsec_fix1, seed: 3}
+    count_cell: null
+    acceptance: null
+
+# Analysis cells: shard folder root relative to $P11_ROOT, dataset key for the label strata, host.
+analysis_cells:
+  x_cafr_fix0_s0: {dumps: explore/dumps, dataset: pku, host: cafr}
+  x_cafr_fix2_s0: {dumps: explore/dumps, dataset: pku, host: cafr}
+  x_cafr_fix0_s0_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 0}
+  x_cafr_fix2_s0_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 2}
+  x_dagr_dsec: {dumps: explore/dumps, dataset: dsec, host: dagr, internal_delay_frames: 1}
+  x_cafr_mix_s0: {dumps: explore/dumps, dataset: pku, host: cafr}
+  x_faod_align_persist: {dumps: explore/dumps, dataset: pku, host: faod}
+  faod_pku_align: {dumps: dumps, dataset: pku, host: faod}
+  faod_pku_ts: {dumps: dumps, dataset: pku, host: faod}
+  faod_pku_ts_persist: {dumps: dumps, dataset: pku, host: faod}
+  era_pku_s0: {dumps: dumps, dataset: pku, host: era}
+  era_dsec_hr: {dumps: dumps, dataset: dsec, host: era}
+  era_dsec_ctaa: {dumps: dumps, dataset: dsec, host: era}
+  era_dsec_noctaa: {dumps: dumps, dataset: dsec, host: era}
+  x_cafr_fix0_s1_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 0}
+  x_cafr_fix0_s2_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 0}
+  x_cafr_fix1_s0_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 1}
+  x_cafr_fix1_s1_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 1}
+  x_cafr_fix1_s2_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 1}
+  x_cafr_fix2_s1_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 2}
+  x_cafr_fix2_s2_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 2}
+  x_cafr_fix3_s0_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 3}
+  x_cafr_fix3_s1_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 3}
+  x_cafr_fix3_s2_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 3}
+  x_cafr_mix_s1_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 1.25}
+  x_cafr_mix_s2_st1: {dumps: explore/dumps, dataset: pku, host: cafr, internal_delay_frames: 1.25}
+  x_cafr_dsec_fix0_s0: {dumps: explore/dumps, dataset: dsec640, host: cafr, internal_delay_frames: 0}
+  x_cafr_dsec_fix1_s0: {dumps: explore/dumps, dataset: dsec640, host: cafr, internal_delay_frames: 1}
+  x_cafr_dsec_fix2_s0: {dumps: explore/dumps, dataset: dsec640, host: cafr, internal_delay_frames: 2}
+  x_cafr_dsec_fix0_s1: {dumps: explore/dumps, dataset: dsec640, host: cafr, internal_delay_frames: 0}
+  x_cafr_dsec_fix0_s2: {dumps: explore/dumps, dataset: dsec640, host: cafr, internal_delay_frames: 0}
+  x_cafr_dsec_fix1_s1: {dumps: explore/dumps, dataset: dsec640, host: cafr, internal_delay_frames: 1}
+  x_cafr_dsec_fix1_s2: {dumps: explore/dumps, dataset: dsec640, host: cafr, internal_delay_frames: 1}
+  x_cafr_dsec_fix2_s1: {dumps: explore/dumps, dataset: dsec640, host: cafr, internal_delay_frames: 2}
+  x_cafr_dsec_fix2_s2: {dumps: explore/dumps, dataset: dsec640, host: cafr, internal_delay_frames: 2}
+  x_cafr_dsec_fix1_s3: {dumps: explore/dumps, dataset: dsec640, host: cafr, internal_delay_frames: 1}

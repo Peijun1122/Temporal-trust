@@ -1,0 +1,399 @@
+# Paper 11 exploratory pilot: label-free temporal calibration of RGB-event detectors.
+# These criteria are frozen and RFC 3161 timestamped (xscripts/xfreeze.py, xscripts/xstamp.sh).
+# Version 1 was frozen and timestamped before any pilot training, probe or analysis run
+# (registration xcal_20261127_023314); version 2 amends it before any gate cell was analysed
+# (amendment below). Papers say "criteria frozen and timestamped on <date>", never
+# "preregistered". Changing this file after the freeze requires a new registration folder that
+# records why (xfreeze.py --supersede). The block followup_xbase (2026-11-27, at the end) adds the exploratory
+# predictions of the xbase follow-up; it changes no gate, no threshold and no verdict above. The block confirm_v3
+# (2026-11-28) holds the endpoints of the confirmatory round on twelve CAFR models never probed before.
+schema: xcal.criteria.v2
+created: '2026-11-27'
+amended: '2026-11-27'
+supersedes: xcal_20261127_023314
+amendment: >-
+  Amended before any gate cell (x_faod_align_persist, x_cafr_fix0_s0, x_cafr_fix2_s0, x_cafr_mix_s0) was
+  analysed, after the version-1 code ran on the phase-1 cells. (1) Version-1 lambda_lab and sync_lag_ms read the
+  probes' prediction-blind output at the cell or anchor of the current label, which is truncated at large
+  displacement (faod_pku_align: label-free lambda_hat 0.91, 1.02, 1.01, 0.90 against readout lambda_lab 0.43,
+  0.20, 0.09, 0.05 at k = 1..4, while the label-evaluated correction of the same output boxes removes the bias,
+  54.85 -> 1.87 ms), so G1 now compares lambda_hat with lambda_lab_det of the detection boxes on the same rows
+  and G3 uses sync_lag_det_ms of the detection boxes. (2) Greedy IoU >= 0.5 between sync detections and labels
+  drops exactly the boxes a delayed model moves, so labels are associated by a motion gate (label.association).
+  The version-1 verdict is reported from the frozen version-1 code.
+cells:
+  primary:
+    align: x_faod_align_persist      # FAOD Align released weights, persistent streams, trained on synchronous frames
+    fix0: x_cafr_fix0_s0             # CAFR trained on synchronous frames (planted internal delay 0 ms)
+    fix2: x_cafr_fix2_s0             # CAFR trained on 80 ms old frames (planted internal delay 80 ms)
+  negative_controls: [faod_pku_ts_persist, era_pku_s0]   # age-varied training, low frame trust
+  exploratory: [x_cafr_mix_s0, faod_pku_align, faod_pku_ts, era_dsec_hr, era_dsec_ctaa, era_dsec_noctaa]
+planted_internal_delay_ms:
+  x_cafr_fix0_s0: 0.0
+  x_cafr_fix2_s0: 80.0
+correction_internal_delay_frames:
+  x_faod_align_persist: 0
+  x_cafr_fix0_s0: 0
+  x_cafr_fix2_s0: 2
+  x_cafr_mix_s0: 1.25
+  faod_pku_align: 0
+  faod_pku_ts: 0
+  faod_pku_ts_persist: 0
+  era_pku_s0: 0
+  era_dsec_hr: 1
+  era_dsec_ctaa: 1
+  era_dsec_noctaa: 1
+label_free:
+  score_min: 0.3
+  dedupe_iou: 0.7
+  track_gate_by_stride: {1: 0.75, 2: 1.2}
+  max_log_size_ratio: 0.4700036292457356   # log(1.6)
+  max_gap: 2
+  partner_score_min: 0.1   # lag and withheld partner candidates (contract 3.2, version 2: motion-gated partners)
+  partner_match: {mode: motion_gate, perp_frac: 0.5, ahead_frac: 0.5, behind_slack: 0.25, max_log_size_ratio: 0.4700036292457356, ambiguity_margin: 0.25, fallback_iou: {lag: 0.5, withheld: 0.3}}
+  fast_rho_int: 0.2
+  moving_rho_total: 0.10
+  rho_bin_edges: [0.10, 0.13, 0.17, 0.24, 0.36]
+  min_bin_rows: 50
+  lambda_clip: [-0.5, 1.5]
+  estimator: iv          # lambda_hat = -sum(s_k * D_A) / sum(D_A * D_B), leave-current-out speeds
+label:
+  association:   # contract 3.6, version 3: motion-gated label association (replaces version-1 match_iou 0.5)
+    mode: motion_gate
+    perp_frac: 0.5
+    window_frames: 3
+    slack: 0.25
+    static_frac: 0.5
+    max_log_size_ratio: 0.4700036292457356   # log(1.6)
+    ambiguity_margin: 0.25
+    fallback_iou: 0.5   # labels without motion (no k = 1 label geometry, or d <= 1e-9)
+  min_side_px: {pku: 5, dsec: 10, dsec640: 20}   # dsec640: DSEC-Det at 640 x 480 (analysis B)
+  strata:
+    pku: {fast_rho_per_interval: 0.2, small_size_px: 16.0}
+    dsec: {fast_rho_per_interval: 0.2, small_size_px: 24.0}
+    dsec640: {fast_rho_per_interval: 0.2, small_size_px: 48.0}
+  min_rho: 0.10
+statistics:
+  level: 0.95
+  interval: recording-level delete-one jackknife-t
+  crossfit: {n_folds: 2, seed: 20261124, refit_in_jackknife: true}
+gates:
+  G1_readable:
+    trust_ks: [1, 2]
+    trust_models: [align, fix0, fix2]
+    trust_rule: >-
+      lambda_hat iv (label-free fast stratum) on the rows of contract 3.4 B (label-associated sync detections with
+      label geometry at k) within 25 percent of lambda_lab_det on the same rows, or inside the 95 percent jackknife
+      interval of lambda_lab_det; fewer than trust_min_rows rows or an unusable interval is insufficient, never a pass
+    trust_tolerance: 0.25
+    trust_min_rows: 50
+    delay_models: [fix0, fix2]
+    delay_rule: event-referenced internal delay mu_hat within 20 ms of the planted value
+    delay_tolerance_ms: 20.0
+    pass: every trust comparison and both delay checks pass
+  G2_correctable:
+    models: [align, fix0, fix2]
+    population: label fast_or_small and moving, sync detection matched to the label
+    ages: probed ages 0..K minus the internal delay used for the correction
+    model: lambda_hat iv table by lag and label-free total-rho bin, fitted label-free on the other fold
+    speed: causal (past window only)
+    min_R: 0.50
+    min_R_lo: 0.30
+    min_rms_reduction: 0.20
+    negative_controls:
+      max_rms_ratio: 1.02
+      max_bias_increase_ms: 0.5
+    pass: every model meets min_R, min_R_lo and min_rms_reduction, and both negative controls meet max_rms_ratio and max_bias_increase_ms
+  G3_reversal:
+    statistic: >-
+      sync_lag_det_ms of the detection boxes (contract 3.4 C: label-associated sync detections, label geometry at
+      k = 1, fast_or_small and moving); lead = -sync_lag_det_ms
+    min_lead_fix2_ms: 10.0
+    fix2_ci_below_zero: true
+    max_lead_fix0_ms: 5.0
+    pass: lead(fix2) >= 10 ms with the 95 percent interval of sync_lag_det_ms(fix2) below 0, and lead(fix0) < 5 ms
+decision:
+  GO: G1, G2 and G3 pass
+  PARTIAL: G1 and G2 pass, G3 fails; continue at Nature Communications scope without the reversal claim
+  NO_GO_trust: >-
+    for at least two of align, fix0, fix2, at k = 1 or k = 2, lambda_hat (rows of contract 3.4 B) misses
+    lambda_lab_det by more than 40 percent and lies outside its 95 percent interval
+  NO_GO_correction: for at least two of align, fix0, fix2, R < 0.30 or rms_reduction <= 0
+  NO_GO: NO_GO_trust or NO_GO_correction; stop and take the fallback
+  INCONCLUSIVE: anything else; no scaling, report and decide with the user
+  miss_tolerance: 0.40
+  no_go_R: 0.30
+dsec:
+  rule: DSEC timing results are reportable only if xaudit finds no DSEC-Det label-index offset, i.e. round(delta/50 ms) == 0 and the 95 percent interval of delta lies inside (-25, 25) ms; otherwise they are not reported as results
+  frame_ms: 50.0
+  half_frame_ms: 25.0
+predictions:   # archived before the runs; only the gate statements above decide
+  x_cafr_fix0_s0: {internal_delay_ms: 0, sync_lead_ms: below 5}
+  x_cafr_fix2_s0: {internal_delay_ms: 80, sync_lead_ms: at least 10}
+  x_cafr_mix_s0: {internal_delay_ms_O1: 50, lambda_fast_k1: below both fixed-age CAFR models}
+  frame_trust_order: lambda(fix0) and lambda(fix2) above lambda(mix) at k = 1 (fast)
+  align_persist: {internal_delay_ms: 0}
+followup_xbase:   # follow-up of 2026-11-27: exploratory, not a gate; checked by xcal/baselines.py
+  frozen_before: >-
+    Written, frozen (xfreeze.py --supersede) and RFC 3161 timestamped before the first xbase run. The stored shards
+    were analysed before by xcal and xap; the baselines (lam1, lam1_naive, global), the label oracles, the paired
+    per-recording tests and DAGr's own AP filter in xbase were never computed on them. The trust classes use the
+    label-free lambda_hat at k = 1 of those earlier runs (stride 1 where a model was probed at both strides).
+  trust_classes:
+    frame_anchored: [faod_pku_align, x_faod_align_persist, x_cafr_fix0_s0_st1, x_dagr_dsec]   # lambda_hat k1 >= 0.7
+    intermediate: [era_dsec_hr, era_dsec_ctaa, era_dsec_noctaa]                                 # 0.3 to 0.6
+    low_trust: [faod_pku_ts, faod_pku_ts_persist, era_pku_s0, x_cafr_mix_s0, x_cafr_fix2_s0_st1]  # below 0.1
+  mu1_cells: [x_dagr_dsec, era_dsec_hr, era_dsec_ctaa, era_dsec_noctaa]   # internal delay 1 frame (training pairing)
+  dagr_cell: x_dagr_dsec
+  dagr_filter: dsec_dagr
+  alt_ap_filters:   # DAGr's own filter, config/analysis.yaml registration.ap_filter.dsec_dagr (its 41.9 reproduction)
+    x_dagr_dsec: {name: dsec_dagr, min_side: 10, min_diag: 15, strict: true, filter_dets: false}
+  oracle: {assoc_iou: 0.3}
+  v1_vs_lam1_tolerance_points: 0.5
+  train_time_pairs:   # [post-hoc corrected detector, detector retrained with varied frame ages]
+    - [faod_pku_align, faod_pku_ts]
+    - [x_faod_align_persist, faod_pku_ts_persist]
+    - [x_cafr_fix0_s0, x_cafr_mix_s0]
+  predictions:
+    P1: >-
+      Forecasting with full frame trust overcorrects detectors with fractional trust: on every intermediate cell at
+      ages mu + 1 and mu + 2, mAP(lam1) - mAP(v1) is below 0, with the jackknife interval below 0 in at least half
+      of the comparisons.
+    P2: >-
+      Forecasting harms low-trust detectors: on every low-trust cell at every probed age a >= ceil(mu) + 2,
+      mAP(lam1) - mAP(before) is below 0, with the interval below 0 in at least half of the comparisons.
+    P3: >-
+      Where trust is high, the label-free correction loses nothing against forecasting: on every frame-anchored cell
+      at every probed age above mu, mAP(lam1) - mAP(v1) <= 0.5 points.
+    P4: >-
+      The training clock matters: forecasting without it (lam1_naive) lowers mAP at age 1 of every mu = 1 cell, with
+      the interval below 0 in at least half of the comparisons.
+    P5: >-
+      Under DAGr's own AP filter, the synchronous frame scores below DAGr's training pairing: before(1) - before(0)
+      above 0 with its jackknife interval above 0.
+    P6: >-
+      Under DAGr's own AP filter, v1 recovers part of the age-0 loss: recovered fraction with its jackknife interval
+      above 0.
+confirm_v3:   # confirmatory round (2026-11-28); checked by xcal/confirm.py through xscripts/xconfirm_run.py
+  frozen_before: >-
+    Written, frozen (xfreeze.py --supersede) and RFC 3161 timestamped before any probe of the twelve models below,
+    none of which was probed before: fix1 and fix3 seeds 0-2 and fix0 and fix2 seeds 1-2 were trained after the v7
+    freeze; the mixed-schedule seeds 1-2 were trained on 2026-11-26 and never probed. Groups follow the training
+    schedule, not an outcome. Thresholds are those of the criteria-v2 gates where one exists; E3's mAP margin, E6
+    and E7 were set from the exploratory pilot (fix0, fix2 and mix seed 0) and the v7 follow-up.
+  frame_ms: 40.0
+  planted_frames:   # training frame age = planted internal delay (frames); also the correction mu of the cell
+    x_cafr_fix0_s1_st1: 0
+    x_cafr_fix0_s2_st1: 0
+    x_cafr_fix1_s0_st1: 1
+    x_cafr_fix1_s1_st1: 1
+    x_cafr_fix1_s2_st1: 1
+    x_cafr_fix2_s1_st1: 2
+    x_cafr_fix2_s2_st1: 2
+    x_cafr_fix3_s0_st1: 3
+    x_cafr_fix3_s1_st1: 3
+    x_cafr_fix3_s2_st1: 3
+  mixed: {x_cafr_mix_s1_st1: 1.25, x_cafr_mix_s2_st1: 1.25}   # correction mu of the registered mixed schedule
+  groups:
+    frame_anchored: [x_cafr_fix0_s1_st1, x_cafr_fix0_s2_st1, x_cafr_fix1_s0_st1, x_cafr_fix1_s1_st1, x_cafr_fix1_s2_st1]
+    low_trust: [x_cafr_fix2_s1_st1, x_cafr_fix2_s2_st1, x_cafr_fix3_s0_st1, x_cafr_fix3_s1_st1, x_cafr_fix3_s2_st1, x_cafr_mix_s1_st1, x_cafr_mix_s2_st1]
+  endpoints:
+    E1_trust: {ks: [1, 2], tolerance: 0.25, min_rows: 50}
+    E2_correction: {min_R: 0.5, min_R_lo: 0.3, min_rms_reduction: 0.2}
+    E3_no_harm: {max_rms_ratio: 1.02, max_bias_increase_ms: 0.5, max_map_drop_points: 1.5}
+    E4_clock: {max_lead_fix0_ms: 5.0}
+    E5_delay: {tolerance_ms: 20.0, cells: [x_cafr_fix0_s1_st1, x_cafr_fix0_s2_st1, x_cafr_fix1_s0_st1, x_cafr_fix1_s1_st1, x_cafr_fix1_s2_st1]}
+    E6_speed: {}
+    E7_mechanism: {alpha: 0.05, min_models: 6}
+  rules: >-
+    E1: every frame_anchored model at k = 1 and 2, lambda_hat (rows of contract 3.4 B) within 25 percent of
+    lambda_lab_det on the same rows or inside its 95 percent interval, at least 50 rows (gate G1 trust rule). E2:
+    every frame_anchored model, R >= 0.5, R.lo >= 0.3, rms_reduction >= 0.2 (gate G2). E3: every low_trust model,
+    the negative-control rule of G2 (rms ratio <= 1.02, |pooled bias| increase <= 0.5 ms) and xbase v1's pooled
+    mAP after - before >= -1.5 points at every probed age where the correction moves boxes. E4: fix0 models lead
+    < 5 ms; every model planted above 0, lead > 0 with the interval of sync_lag_det_ms below 0. E5: mu_hat within
+    20 ms of the planted delay for the frame_anchored models (fix2 and fix3 reported). E6: every frame_anchored
+    model, mean over ages ceil(mu) + 1 .. 4 of mAP(v1_lsw) - mAP(v1) above 0 (xbase). E7: Kendall tau-b between
+    planted frames and the label-free lambda_hat at k = 1 over the ten fixed-age models below 0 with exact
+    one-sided permutation p < 0.05.
+  verdict: CONFIRMED when E1, E2, E3 and E4 pass; NOT_CONFIRMED when one of them fails; INSUFFICIENT otherwise; E5, E6 and E7 are secondary
+law_v1:   # analysis A (2026-11-29, exploratory; xscripts/xlaw_run.py, xcal/law.py)
+  k: 1
+  model: lambda(r) = 1 / (1 + E[L^2] r^2 / sigma^2), sigma fitted on fit_cells (module docstring of xcal/law.py)
+  schedules:   # cell: [lags, probs] of its training schedule in frame intervals
+    x_cafr_fix0_s0_st1: [[0], [1.0]]
+    x_cafr_fix0_s1_st1: [[0], [1.0]]
+    x_cafr_fix0_s2_st1: [[0], [1.0]]
+    x_cafr_fix1_s0_st1: [[1], [1.0]]
+    x_cafr_fix1_s1_st1: [[1], [1.0]]
+    x_cafr_fix1_s2_st1: [[1], [1.0]]
+    x_cafr_fix2_s0_st1: [[2], [1.0]]
+    x_cafr_fix2_s1_st1: [[2], [1.0]]
+    x_cafr_fix2_s2_st1: [[2], [1.0]]
+    x_cafr_fix3_s0_st1: [[3], [1.0]]
+    x_cafr_fix3_s1_st1: [[3], [1.0]]
+    x_cafr_fix3_s2_st1: [[3], [1.0]]
+    x_cafr_mix_s1_st1: [[0, 1, 2, 3, 4], [0.5, 0.125, 0.125, 0.125, 0.125]]
+    x_cafr_mix_s2_st1: [[0, 1, 2, 3, 4], [0.5, 0.125, 0.125, 0.125, 0.125]]
+    faod_pku_align: [[0], [1.0]]
+    era_pku_s0: [[0, 1, 2, 3, 4], [0.5, 0.125, 0.125, 0.125, 0.125]]   # the registered mixed schedule
+    era_dsec_hr: [[1], [1.0]]
+    era_dsec_ctaa: [[1], [1.0]]
+    era_dsec_noctaa: [[1], [1.0]]
+    x_dagr_dsec: [[1], [1.0]]   # DAGr pairs the window ending at t_i with image i-1
+    x_cafr_dsec_fix0_s0: [[0], [1.0]]
+    x_cafr_dsec_fix1_s0: [[1], [1.0]]
+    x_cafr_dsec_fix2_s0: [[2], [1.0]]
+    x_cafr_dsec_fix0_s1: [[0], [1.0]]
+    x_cafr_dsec_fix0_s2: [[0], [1.0]]
+    x_cafr_dsec_fix1_s1: [[1], [1.0]]
+    x_cafr_dsec_fix1_s2: [[1], [1.0]]
+    x_cafr_dsec_fix2_s1: [[2], [1.0]]
+    x_cafr_dsec_fix2_s2: [[2], [1.0]]
+    x_cafr_dsec_fix1_s3: [[1], [1.0]]
+  fit_cells: [x_cafr_fix0_s0_st1, x_cafr_fix0_s1_st1, x_cafr_fix0_s2_st1, x_cafr_fix1_s0_st1, x_cafr_fix1_s1_st1, x_cafr_fix1_s2_st1, x_cafr_fix2_s0_st1, x_cafr_fix2_s1_st1, x_cafr_fix2_s2_st1, x_cafr_fix3_s0_st1, x_cafr_fix3_s1_st1, x_cafr_fix3_s2_st1, x_cafr_mix_s1_st1, x_cafr_mix_s2_st1]
+  groups:   # leave-one-group-out predictions
+    x_cafr_fix0_s0_st1: fix0
+    x_cafr_fix0_s1_st1: fix0
+    x_cafr_fix0_s2_st1: fix0
+    x_cafr_fix1_s0_st1: fix1
+    x_cafr_fix1_s1_st1: fix1
+    x_cafr_fix1_s2_st1: fix1
+    x_cafr_fix2_s0_st1: fix2
+    x_cafr_fix2_s1_st1: fix2
+    x_cafr_fix2_s2_st1: fix2
+    x_cafr_fix3_s0_st1: fix3
+    x_cafr_fix3_s1_st1: fix3
+    x_cafr_fix3_s2_st1: fix3
+    x_cafr_mix_s1_st1: mix
+    x_cafr_mix_s2_st1: mix
+  dsec_rule: >-
+    Frozen before the DSEC fine-tunes are probed: their lambda_pred is model M2 with the sigma fitted on fit_cells
+    and their own weighted displacement distribution; the law holds on DSEC when |lambda_hat - lambda_pred| <=
+    max(0.10, 0.25 lambda_pred) for each of x_cafr_dsec_fix0_s0, fix1 and fix2 and lambda_hat falls from fix0 to
+    fix1 to fix2.
+  dsec_rule_seeds: >-
+    Frozen before the seed-1 and seed-2 DSEC fine-tunes are trained (queue v13, 2026-11-29): with lambda_pred of
+    model M2 (sigma fitted on fit_cells) for each new model from its own weighted displacement distribution, the law
+    replicates on DSEC when, for each training age (fix0, fix1, fix2), the mean lambda_hat of seeds 1 and 2 lies
+    within max(0.10, 0.25 times the mean lambda_pred) of the mean lambda_pred, and lambda_hat falls from fix0 to
+    fix1 to fix2 within seed 1 and within seed 2. Seed 0 keeps its v10 judgement; the internal-delay readouts of the
+    six new models are reported, not judged.
+  dsec_rule_seeds_rerun: >-
+    Added after the first run of x_cafr_dsec_fix1_s1 gave a model without detections (no trust rows), frozen before
+    its rerun (queue v16, 2026-11-29): a replicate fine-tune whose model gives no detections is trained once more with
+    the same entry and seed and the rerun replaces it; if the rerun's classification loss is constant over its last 20
+    logged steps (no detections), seed 3 replaces it. dsec_rule_seeds is applied unchanged to the replacement.
+c1_v1:   # analysis C1 (2026-11-29, second sensor pair): BEVFusion on nuScenes val under stale inputs; xscripts/xc1_run.py
+  hosts: >-
+    mmdetection3d v1.4.0 projects/BEVFusion with the public weights of download.openmmlab.com. fusion is
+    bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-3d-5239b1af.pth (cameras and LiDAR), lidar is
+    bevfusion_lidar_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-3d-2628f933.pth (LiDAR only); sparse-convolution
+    kernels brought to mmcv's layout by hosts/bevfusion/fix_spconv_ckpt.py; acceptance on nuScenes val in queue v11.
+  arms:   # hosts/bevfusion/make_variants.py: cam<k> every camera k frames older (12 Hz), lidar<k> the LiDAR sweep k
+          # sweeps older (20 Hz) with its own 9 earlier sweeps, both<kc>_<kl> both; poses keep the static scene aligned
+    fusion: [sync, cam1, cam2, cam3, lidar2, lidar5, both3_5]
+    lidar: [sync, lidar2, lidar5]
+  match: {center_dist_m: 2.0, class_aware: true}
+  rows: {v_min_mps: 1.0, score_min: 0.3, match_score_floor: 0.05, gate_m: 1.0, gate_disp_factor: 1.2,
+         track_gate_m: 2.0}
+  strata: {npts_edges: [1, 10, 50, 200], dist_edges_m: [0, 20, 35, 54]}
+  intervals: scene-level delete-one jackknife-t over the 150 val scenes at statistics.level; cross-fit over 2 scene folds
+  endpoints:
+    C1-1: >-
+      label-free trust agrees with the label readout on every stale arm of the fusion model (cam1, cam2, cam3, lidar2,
+      lidar5, both3_5), |lambda_hat - lambda_lab| at most max(0.10, 0.25 |lambda_lab|)
+    C1-2: >-
+      the precise cue keeps the trust, fusion model lambda_lab of lidar2 and lidar5 at least 0.7 and of cam1, cam2 and
+      cam3 at most 0.3
+    C1-3: >-
+      camera trust rises where LiDAR is sparse, fusion model arm cam3, lambda_lab of objects with 1 to 9 LiDAR points
+      minus that of objects with 200 or more, jackknife interval above 0
+    C1-4: >-
+      trust adds up, fusion model |lambda_lab(cam3) + lambda_lab(lidar5) - lambda_lab(both3_5)| at most 0.15 (all three
+      at an age of about 250 ms)
+    C1-5: >-
+      LiDAR-only reference, lambda_lab of lidar2 and lidar5 of the LiDAR-only model at least 0.85 and not below the
+      fusion model's
+    C1-6: >-
+      correction, on lidar2 and lidar5 of the fusion model the label-free correction (cross-fitted lambda_hat) lowers
+      the centre RMS of moving labelled objects (reduction interval above 0) and raises NDS
+    C1-7: >-
+      measure trust first, on cam3 of the fusion model forecasting with trust 1 raises the centre RMS (reduction
+      interval below 0) while the lambda_hat correction changes it by less than 5 percent
+  verdict: SUPPORTED when C1-1, C1-2, C1-3 and C1-4 hold; C1-5, C1-6 and C1-7 are reported with the verdict
+c1_v2:   # analysis C1 with the matching radius corrected (2026-11-29, queue v17; frozen before it is computed)
+  why: >-
+    c1_v1 matched every arm's boxes to the labels within a fixed 2 m. c1_sens_v1 (queue v16) showed that this drops
+    the fast objects whose box follows a stale LiDAR (24,134 rows at 250 ms against 29,306 with a radius of
+    2 m + 1.2 |v| x age) and so lowers the label readout (0.904 against 0.960; label-free 0.972) and the centre
+    errors. c1_v2 is c1_v1 with the arm boxes matched within 2 m + 1.2 |v| x age (the factor of the label-free gate)
+    and with label-speed bins; hosts, arms, rows, endpoints, thresholds and the verdict rule are those of c1_v1.
+    c1_v1 stays the analysis frozen before the probes; both are reported.
+  hosts: >-
+    mmdetection3d v1.4.0 projects/BEVFusion with the public weights of download.openmmlab.com. fusion is
+    bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-3d-5239b1af.pth (cameras and LiDAR), lidar is
+    bevfusion_lidar_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-3d-2628f933.pth (LiDAR only); sparse-convolution
+    kernels brought to mmcv's layout by hosts/bevfusion/fix_spconv_ckpt.py; acceptance on nuScenes val in queue v11.
+  arms:   # hosts/bevfusion/make_variants.py: cam<k> every camera k frames older (12 Hz), lidar<k> the LiDAR sweep k
+          # sweeps older (20 Hz) with its own 9 earlier sweeps, both<kc>_<kl> both; poses keep the static scene aligned
+    fusion: [sync, cam1, cam2, cam3, lidar2, lidar5, both3_5]
+    lidar: [sync, lidar2, lidar5]
+  match: {center_dist_m: 2.0, arm_disp_factor: 1.2, class_aware: true}   # arm radius 2 m + 1.2 |v| age
+  rows: {v_min_mps: 1.0, score_min: 0.3, match_score_floor: 0.05, gate_m: 1.0, gate_disp_factor: 1.2,
+         track_gate_m: 2.0}
+  strata: {npts_edges: [1, 10, 50, 200], dist_edges_m: [0, 20, 35, 54], speed_edges_mps: [1, 4, 8, 12]}
+  speed_report: >-
+    per label-speed bin (1-4, 4-8, 8-12 and above 12 m/s) and arm: lambda_lab with its rows and the RMS of the
+    displacement |v| x age, the centre RMS before and after the lambda_hat correction with the interval of the
+    reduction, and lambda_hat binned by the speed of the velocity head; descriptive, not an endpoint
+  intervals: scene-level delete-one jackknife-t over the 150 val scenes at statistics.level; cross-fit over 2 scene folds
+  endpoints:
+    C1-1: >-
+      label-free trust agrees with the label readout on every stale arm of the fusion model (cam1, cam2, cam3, lidar2,
+      lidar5, both3_5), |lambda_hat - lambda_lab| at most max(0.10, 0.25 |lambda_lab|)
+    C1-2: >-
+      the precise cue keeps the trust, fusion model lambda_lab of lidar2 and lidar5 at least 0.7 and of cam1, cam2 and
+      cam3 at most 0.3
+    C1-3: >-
+      camera trust rises where LiDAR is sparse, fusion model arm cam3, lambda_lab of objects with 1 to 9 LiDAR points
+      minus that of objects with 200 or more, jackknife interval above 0
+    C1-4: >-
+      trust adds up, fusion model |lambda_lab(cam3) + lambda_lab(lidar5) - lambda_lab(both3_5)| at most 0.15 (all three
+      at an age of about 250 ms)
+    C1-5: >-
+      LiDAR-only reference, lambda_lab of lidar2 and lidar5 of the LiDAR-only model at least 0.85 and not below the
+      fusion model's
+    C1-6: >-
+      correction, on lidar2 and lidar5 of the fusion model the label-free correction (cross-fitted lambda_hat) lowers
+      the centre RMS of moving labelled objects (reduction interval above 0) and raises NDS
+    C1-7: >-
+      measure trust first, on cam3 of the fusion model forecasting with trust 1 raises the centre RMS (reduction
+      interval below 0) while the lambda_hat correction changes it by less than 5 percent
+  verdict: SUPPORTED when C1-1, C1-2, C1-3 and C1-4 hold; C1-5, C1-6 and C1-7 are reported with the verdict
+c1_sens_v1:   # sensitivity of analysis C1 to the matching radius (2026-11-29, queue v16, frozen before it is computed)
+  why: >-
+    c1_v1 matches every arm's boxes to the labels within 2 m (match.center_dist_m). A box that follows a stale LiDAR
+    fully is displaced by |v| x age (3.75 m at 15 m/s and 250 ms), so fast objects can drop out of the stale-LiDAR rows
+    (24,134 rows at 250 ms against 29,709 at 100 ms in v12), while the label-free rows use a gate that grows with
+    |v| x age. The variants recompute lambda_lab, rows and centre errors from the v12 shards; the C1 verdict stays the
+    one of c1_v1.
+  variants:
+    - {name: frozen_2m, center_dist_m: 2.0, arm_disp_factor: 0.0}
+    - {name: disp_2m_plus_1.2va, center_dist_m: 2.0, arm_disp_factor: 1.2}
+    - {name: fixed_4m, center_dist_m: 4.0, arm_disp_factor: 0.0}
+  report: lambda_lab, rows and centre errors per arm and variant, and C1-1 to C1-5 and C1-7 per variant
+c1_sens_v2:   # c1_sens_v1 with label-speed bins (2026-11-29, queue v17, frozen before it is computed)
+  why: >-
+    c1_sens_v1 reports no speed bins. c1_sens_v2 repeats its three variants on the v12 shards with the label-speed
+    bins of c1_v2, to show per speed which rows the fixed 2 m radius loses and how lambda_lab and the centre
+    errors change with the radius; the C1 verdicts stay those of c1_v1 and c1_v2.
+  base: c1_v1   # every variant is this block with the variant's matching radius
+  variants:
+    - {name: frozen_2m, center_dist_m: 2.0, arm_disp_factor: 0.0}
+    - {name: disp_2m_plus_1.2va, center_dist_m: 2.0, arm_disp_factor: 1.2}
+    - {name: fixed_4m, center_dist_m: 4.0, arm_disp_factor: 0.0}
+  speed_edges_mps: [1, 4, 8, 12]
+  report: >-
+    lambda_lab, rows and centre errors per arm and variant, the same per label-speed bin (1-4, 4-8, 8-12 and above
+    12 m/s) as in c1_v2.speed_report, and C1-1 to C1-5 and C1-7 per variant

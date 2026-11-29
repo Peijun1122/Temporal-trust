@@ -1,0 +1,350 @@
+# How to run each probe cell on the server (scripts/p11.py reads this file). Analysis settings are in analysis.yaml,
+# training settings in training.yaml. Keys follow the implementation contract, section 6.
+# FAOD and CAFR prerequisites (the harness's packages, FAOD's PKU-DAVIS-SOD build) live below
+# /root/autodl-tmp/paper11; the DAGr environment lives in /root/autodl-tmp/paper11/envs/dagr.
+# ckpt: candidates in order; the first file that exists is used and recorded in the shard manifests.
+# args: probe arguments shared by every run of the cell; a cell must always be run with the same args (one design per
+#   cell). "--max-variants 96" is the P0-11 cap (Phase 0, 2026-11-26): the cap is raised until no sync, lag, withheld,
+#   events-withheld or shift variant is dropped, so each cap stays max(96, proposed) = 96 and cells without
+#   --max-variants stay without one; phase0.md proposed lower minimum caps (6 to 44).
+# DSEC cells use lags 1-3 (frame ages 50-150 ms); PKU-DAVIS-SOD cells use lags 1-4 (40-160 ms).
+# parts: ERA processes per cell (each takes every parts-th recording); FAOD, CAFR and DAGr run one process per cell.
+# core: phase-1 confirmatory set (released weights); phase: 0..4 of the preregistration; count_cell: the cell whose
+#   count-only shards give this cell's labels and decision times (default the cell itself); training: the entry of
+#   training.yaml that produces the checkpoint; acceptance: the rule of scripts/acceptance.py (null: none);
+#   conditional: run only when named explicitly; blind: analysed only after the DAGr hash addendum.
+
+paths:
+  p11_root: /root/autodl-tmp/paper11
+  era_root: /root/ERA-Flex
+  base_python: /root/miniconda3/bin/python
+  faod_python: /root/autodl-tmp/paper11/harness/envs/faod/bin/python
+  frn_python: /root/autodl-tmp/paper11/harness/envs/frn/bin/python
+  dagr_python: /root/autodl-tmp/paper11/envs/dagr/bin/python
+
+# arm lists; controls (shift_rand ... paste_app) run at the lags in --control-ks only (probe default 2)
+main_arms: &main_arms sync,lag,shift,shift_rand,shift_cross,shift_away,paste_disp,paste_app
+value_arms: &value_arms sync,lag,shift,shift_rand,shift_cross,shift_away,paste_disp,paste_app,withheld,events_withheld
+withheld_main_arms: &withheld_main_arms sync,lag,shift,withheld,shift_rand,shift_cross,shift_away,paste_disp,paste_app
+gate_b_arms: &gate_b_arms sync,lag,withheld
+
+cells:
+  # ---------------------------------------------------------------- phase 1: released weights
+  era_pku_s0:
+    host: era
+    dataset: pku
+    recipe: sod_era
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/flex_runs/sod_era_s0/checkpoints/step=5000.ckpt
+      - /root/autodl-fs/ERA-Flex_results/weights/sod_era_s0.pth
+    args: [--stride, "1", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets]
+    parts: 2
+    core: true
+    phase: 1
+    count_cell: era_pku_s0
+    training: null
+    acceptance: null
+
+  era_dsec_hr:            # frame at the window start in training: reference arm lag 1
+    host: era
+    dataset: dsec
+    recipe: era_flex_hr
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/flex_runs/era_flex_hr_s0/checkpoints/step=3000.ckpt
+      - /root/autodl-fs/ERA-Flex_results/era_flex_hr_s0.pth
+      - /root/autodl-fs/ERA-Flex_results/weights/era_flex_hr_s0.pth
+    args: [--stride, "1", --ks, "1,2,3", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets]
+    parts: 2
+    core: true
+    phase: 1
+    count_cell: era_dsec_hr
+    training: null
+    acceptance: null
+
+  era_dsec_ctaa:          # CTAA on (round-1 model at k = 1; frame age passed as the time fraction)
+    host: era
+    dataset: dsec
+    recipe: era_flex
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/flex_runs/era_flex_s0/checkpoints/step=6000.ckpt
+      - /root/autodl-fs/ERA-Flex_results/weights/era_flex_s0.pth
+    args: [--stride, "1", --ks, "1,2,3", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets, --frac, age]
+    parts: 2
+    core: true
+    phase: 1
+    count_cell: era_dsec_hr
+    training: null
+    acceptance: null
+
+  era_dsec_noctaa:        # matched CTAA-off control of era_dsec_ctaa
+    host: era
+    dataset: dsec
+    recipe: era_flex_no_ctaa
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/flex_runs/era_flex_no_ctaa_s0/checkpoints/step=4000.ckpt
+      - /root/autodl-fs/ERA-Flex_results/weights/era_flex_no_ctaa_s0.pth
+    args: [--stride, "1", --ks, "1,2,3", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets, --frac, age]
+    parts: 2
+    core: true
+    phase: 1
+    count_cell: era_dsec_hr
+    training: null
+    acceptance: null
+
+  faod_pku_align:
+    host: faod
+    dataset: pku
+    data: /root/autodl-tmp/paper11/FAOD_data/PKU-DAVIS-SOD/freq_1.0_1.0
+    ckpt:
+      - /root/autodl-tmp/paper11/harness/external/faod_weights/pku_davis_sod.ckpt
+    args: [--stride, "1", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets]
+    core: true
+    phase: 1
+    count_cell: faod_pku_ts
+    training: null
+    acceptance: null
+
+  faod_pku_ts:            # gate A cell (PE1)
+    host: faod
+    dataset: pku
+    data: /root/autodl-tmp/paper11/FAOD_data/PKU-DAVIS-SOD/freq_1.0_1.0
+    ckpt:
+      - /root/autodl-tmp/paper11/harness/external/faod_weights/pku_davis_sod_time_shift.ckpt
+    args: [--stride, "1", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets]
+    core: true
+    phase: 1
+    count_cell: faod_pku_ts
+    training: null
+    acceptance: null
+
+  faod_pku_ts_persist:    # registered sensitivity of PE1; PE7 (k = 2-4) and PE3 for FAOD
+    host: faod
+    dataset: pku
+    data: /root/autodl-tmp/paper11/FAOD_data/PKU-DAVIS-SOD/freq_1.0_1.0
+    ckpt:
+      - /root/autodl-tmp/paper11/harness/external/faod_weights/pku_davis_sod_time_shift.ckpt
+    args: [--mode, persistent, --stride, "1", --dets]
+    core: true
+    phase: 1
+    count_cell: faod_pku_ts
+    training: null
+    acceptance: null
+
+  # ---------------------------------------------------------------- phase 2: weights trained in this study
+  era_pku_ft:             # value cell: kappa (ERA x PKU), PE2, PE6, PE8, PE4
+    host: era
+    dataset: pku
+    recipe: sod_era
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/weights/era_pku_ft_s0.ckpt
+    args: [--stride, "1", --arms, *value_arms, --max-variants, "96", --batch, "32", --dets, --anchors]
+    parts: 2
+    core: false
+    phase: 2
+    count_cell: era_pku_s0
+    training: era_pku_ft
+    acceptance: {reference_cell: era_pku_s0, reference_root: phase0/sync, metric: mAP, max_drop: 1.0, classes: all,
+                 on_fail: probe}   # a failed fine-tune keeps its PE5 role with staleness costs
+
+  era_pku_ft_s1:          # gate B seed (PE4 mean over accepted ERA-Det fine-tunes)
+    host: era
+    dataset: pku
+    recipe: sod_era
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/weights/era_pku_ft_s1.ckpt
+    args: [--stride, "1", --arms, *gate_b_arms, --max-variants, "96", --batch, "32", --dets, --anchors]
+    parts: 2
+    core: false
+    phase: 2
+    count_cell: era_pku_s0
+    training: era_pku_ft
+    acceptance: {reference_cell: era_pku_s0, reference_root: phase0/sync, metric: mAP, max_drop: 1.0, classes: all,
+                 on_fail: skip}
+
+  era_pku_ft_s2:
+    host: era
+    dataset: pku
+    recipe: sod_era
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/weights/era_pku_ft_s2.ckpt
+    args: [--stride, "1", --arms, *gate_b_arms, --max-variants, "96", --batch, "32", --dets, --anchors]
+    parts: 2
+    core: false
+    phase: 2
+    count_cell: era_pku_s0
+    training: era_pku_ft
+    acceptance: {reference_cell: era_pku_s0, reference_root: phase0/sync, metric: mAP, max_drop: 1.0, classes: all,
+                 on_fail: skip}
+
+  faod_pku_ts_ft:         # persistent streams, one frame-withheld pass per stream (value relative to the memory)
+    host: faod
+    dataset: pku
+    data: /root/autodl-tmp/paper11/FAOD_data/PKU-DAVIS-SOD/freq_1.0_1.0
+    ckpt:
+      - /root/autodl-tmp/paper11/weights/faod_pku_ts_ft.ckpt
+    args: [--mode, persistent, --stride, "1", --arms, *gate_b_arms, --batch, "10", --dets, --anchors]
+    core: false
+    phase: 2
+    count_cell: faod_pku_ts
+    training: faod_pku_ts_ft
+    acceptance: {reference_cell: faod_pku_ts, reference_root: phase0/sync, metric: mAP, max_drop: 1.0, classes: all,
+                 on_fail: skip}
+
+  cafr_pku_s0:            # value cell: kappa (CAFR x PKU), PE2, PE3, PE6, PE7, PE8, PE4; scripts/p11.py adds --dataset pku
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/cafr_pku_s0/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, *value_arms, --max-variants, "96", --batch, "4", --dets, --anchors]
+    core: false
+    phase: 2
+    count_cell: cafr_pku_s0
+    training: cafr_pku
+    acceptance: {reference_cell: null, reference_root: null, metric: mAP, max_drop: null, classes: all,
+                 on_fail: probe}  # no released CAFR weights on this dataset: report only; a seed is missing only when
+                                  # it does not complete its fixed schedule
+
+  cafr_pku_s1:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/cafr_pku_s1/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, *gate_b_arms, --batch, "4", --dets, --anchors]
+    core: false
+    phase: 2
+    count_cell: cafr_pku_s0
+    training: cafr_pku
+    acceptance: {reference_cell: null, reference_root: null, metric: mAP, max_drop: null, classes: all, on_fail: probe}
+
+  cafr_pku_s2:
+    host: cafr
+    dataset: pku
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/cafr_pku_s2/final.pt
+    args: [--stride, "1", --ks, "1,2,3,4", --arms, *gate_b_arms, --batch, "4", --dets, --anchors]
+    core: false
+    phase: 2
+    count_cell: cafr_pku_s0
+    training: cafr_pku
+    acceptance: {reference_cell: null, reference_root: null, metric: mAP, max_drop: null, classes: all, on_fail: probe}
+
+  # ---------------------------------------------------------------- phase 3: DSEC transfer and gate C
+  cafr_dsec:              # released DSEC weights on CAFR's Tomy labels (5 sequences): forest plot only; conditional on
+    host: cafr            # the harness's frame check (hosts/cafr/README.md)
+    dataset: dsec_tomy
+    labels: tomy
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/harness/external/weights/frn/frn_dsec.pt
+    args: [--stride, "1", --ks, "1,2,3", --arms, *withheld_main_arms, --max-variants, "96", --batch, "4", --dets, --anchors]
+    core: false
+    phase: 3
+    conditional: true
+    count_cell: cafr_dsec
+    training: null
+    acceptance: null
+
+  cafr_dsecdet_ft:        # gate C cell (C1, C2), kappa (CAFR x DSEC), closed-loop inputs; trained and probed whatever
+    host: cafr            # the outcome of gate B
+    dataset: dsec_det640
+    labels: dsecdet
+    labels_root: /root/autodl-tmp/paper11/labels/dsecdet_frn
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/runs/cafr_dsecdet_ft/final.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, *withheld_main_arms, --max-variants, "96", --batch, "4", --dets, --anchors]
+    core: false
+    phase: 3
+    count_cell: cafr_dsecdet_ft
+    training: cafr_dsecdet_ft
+    acceptance: {reference_cell: cafr_dsecdet_rel, reference_root: accept, metric: AP50, max_drop: 1.0, classes: all,
+                 on_fail: probe}   # a failed fine-tune keeps its PE5 role; gate C then runs on era_dsec_hr_ft
+
+  cafr_dsecdet_rel:       # released DSEC weights on the DSEC-Det labels: acceptance reference of cafr_dsecdet_ft only
+    host: cafr
+    dataset: dsec_det640
+    labels: dsecdet
+    labels_root: /root/autodl-tmp/paper11/labels/dsecdet_frn
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/harness/external/weights/frn/frn_dsec.pt
+    args: [--labels, dsecdet, --labels-root, /root/autodl-tmp/paper11/labels/dsecdet_frn, --stride, "1", --ks, "1,2,3",
+           --arms, sync, --dets]
+    core: false
+    phase: 3
+    count_cell: cafr_dsecdet_ft
+    training: null
+    acceptance: null
+
+  era_dsec_hr_ft:         # conditional gate C fallback: trained and probed only if cafr_dsecdet_ft fails acceptance
+    host: era
+    dataset: dsec
+    recipe: era_flex_hr
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/weights/era_dsec_hr_ft.ckpt
+    args: [--stride, "1", --ks, "1,2,3", --arms, *withheld_main_arms, --max-variants, "96", --batch, "32", --dets,
+           --anchors]
+    parts: 2
+    core: false
+    phase: 3
+    conditional: true
+    count_cell: era_dsec_hr
+    training: era_dsec_hr_ft
+    # Not fixed by the preregistration beyond "the same schedule"; the DSEC-Det rule of cafr_dsecdet_ft (AP50, 1.0
+    # point) against the released ERA-Det DSEC weights' synchronous arm. Settle before this fallback is trained.
+    acceptance: {reference_cell: era_dsec_hr, reference_root: phase0/sync, metric: AP50, max_drop: 1.0, classes: all,
+                 on_fail: skip}
+
+  # ---------------------------------------------------------------- phase 4: blind DAGr cell
+  dagr_dsec:              # DAGr-S, ResNet-50 frame branch; window ending at t_i paired with image i-1: reference lag 1
+    host: dagr
+    dataset: dsec_dagr
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/paper11/weights/dagr/dagr_s_50.pth
+    args: [--stride, "1", --ks, "1,2,3", --arms, *main_arms, --max-variants, "96", --batch-k, "8", --dets]
+    core: false
+    phase: 4
+    blind: true
+    count_cell: dagr_dsec
+    training: null
+    # preregistration section 4: the lag-1 detections reproduce DAGr's published 41.9 mAP within 1.0 point
+    acceptance: {ref_value: 41.9, arm: lag, k: 1, tolerance: 1.0}
+
+# Phase 0 (no outcome is read): label counts from count-only runs, and sync-only replicates for the noise level.
+phase0:
+  # --count-only runs (labels, decision times, planned variants); cafr_dsec only when its tree exists
+  counts: [era_pku_s0, era_dsec_hr, faod_pku_ts, cafr_pku_s0, cafr_dsecdet_ft, cafr_dsec, dagr_dsec]
+  sync:                                       # sync arm only, with detections; dumps under <p11_root>/phase0/sync;
+                                              # stride 1 as the main design, so its SE applies without rescaling
+    era_pku_s0: [--stride, "1", --arms, sync, --dets]
+    faod_pku_ts: [--stride, "1", --arms, sync, --dets]
+    era_dsec_hr: [--stride, "1", --ks, "1,2,3", --arms, sync, --dets]
+
+# Pre-registration try on one test recording per detector (sync arm only; ERA-Det DSEC also its training-paired
+# 50 ms frame, lag 1, to reconcile it with the conference evaluation). Outputs under <p11_root>/try_sync.
+try_sync:
+  era_pku_s0: [--stride, "10", --arms, sync, --dets]
+  era_dsec_hr: [--stride, "10", --ks, "1", --arms, "sync,lag", --dets]
+  faod_pku_ts: [--stride, "10", --arms, sync, --dets]
+
+# Pilot (after registration): fold 0 of era_pku_s0 with the main arguments, written into the main cell (the full probe
+# then skips it). It reports only the projected jackknife SE of log kappa; above 0.07 gate U is capped at level 2.
+pilot:
+  cell: era_pku_s0
+  fold: 0
+  n_folds: 5
+  se_log_kappa_max: 0.07
+  mode: projection

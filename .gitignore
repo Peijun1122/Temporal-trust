@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.log
+logs/
+runs/
+data/
+envs/
+.DS_Store
+Thumbs.db
