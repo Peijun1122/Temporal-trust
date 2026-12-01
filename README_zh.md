@@ -1,8 +1,7 @@
 <div align="center">
 
-# Temporal-trust
 
-### Multisensor object detectors learn how far to trust stale inputs
+## Multisensor object detectors learn how far to trust stale inputs
 
 Peijun Shi, Chee-Onn Chow, Wei Ru Wong
 
