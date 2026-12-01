@@ -38,6 +38,8 @@ FROZEN_FIXED = (
     "p11/analysis.py", "p11/plan.py", "p11/schema.py", "p11/stats.py", "p11/crossfit.py", "p11/folds.py",
     "p11/assoc.py", "p11/apeval.py", "scripts/event_density.py",
     "hosts/bevfusion/make_variants.py", "hosts/bevfusion/probe_bevfusion.py",   # analysis C1, 2026-11-29
+    "hosts/unitr/make_variants_unitr.py", "hosts/unitr/probe_unitr.py",   # analysis C2, 2026-12-01
+    "hosts/unitr/probe_unitr_lss.py",   # analysis C3, 2026-12-01
 )
 FROZEN_GLOBS = (("xcal", ".py"), ("xscripts", ".py"), ("xscripts", ".sh"))
 FROZEN_CONFIG = ["config/xcal_criteria.yaml", "config/explore.yaml", "config/training_explore.yaml"]

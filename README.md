@@ -18,8 +18,8 @@ detector followed each input completely. The code in this repository measures, w
 detector actually follows a stale input, a learned weight we call temporal trust. It compares the boxes a detector
 gives for synchronous inputs with those for stale versions of one input, reads the temporal trust and the
 detector's internal delay from how far the boxes move, and corrects the boxes by the measured amount. The analyses
-cover RGB-event detectors on the DSEC-Det and PKU-DAVIS-SOD datasets and the camera-LiDAR detector BEVFusion on the
-nuScenes dataset.
+cover RGB-event detectors on the DSEC-Det and PKU-DAVIS-SOD datasets and the camera-LiDAR detectors BEVFusion,
+UniTR and UniTR+LSS on the nuScenes dataset.
 
 ## Reproduce the results
 
@@ -34,11 +34,12 @@ export BASE_PYTHON=$(command -v python3) BASE_PY=$(command -v python3)
 tar -xf P11_repro.tar -C /           # the archive below
 bash reproduce/0_selftest.sh         # self-tests; the last line reads RUN_SELFTESTS ALL PASSED
 bash reproduce/1_freeze.sh           # freezes the criteria and the code, then time-stamps them over the network
-WORKERS=24 bash reproduce/4_analyze.sh
+WORKERS=24 bash reproduce/5_analyze.sh
 ```
 
-Without network access the time stamp fails; the freeze still holds, and `ALLOW_UNSTAMPED=1` in front of the last
-command runs the analyses. They write `/root/autodl-tmp/paper11/explore/results/<analysis>_<time>/`:
+The new registration supersedes the original ones restored from the archive, which stay in `explore/registration`
+for comparison. Without network access the time stamp fails; the freeze still holds, and `ALLOW_UNSTAMPED=1` in
+front of the last command runs the analyses. They write `/root/autodl-tmp/paper11/explore/results/<analysis>_<time>/`:
 
 | Result | Output |
 |---|---|
@@ -47,9 +48,12 @@ command runs the analyses. They write `/root/autodl-tmp/paper11/explore/results/
 | Confirmatory round | `xconfirm` |
 | Trust law and its test on DSEC-Det | `xlaw` |
 | BEVFusion under stale camera and LiDAR inputs | `xc1_v2`, `xc1`, `xc1_sens_v2` |
+| UniTR under the same stale inputs | `xc2` |
+| UniTR+LSS against UniTR | `xc3` |
 
-The timing audit (`xaudit`) needs the datasets, and the BEVFusion metrics need the environment of
-`hosts/bevfusion/setup_env.sh` and the nuScenes validation set.
+The timing audit (`xaudit`) needs the datasets. The BEVFusion and UniTR analyses compute nuScenes metrics, so they
+need the environments of `hosts/bevfusion/setup_env.sh` and `hosts/unitr/setup_env.sh` and the nuScenes validation
+set.
 
 ## Data and weights
 
@@ -59,10 +63,11 @@ original runs.
 
 ## Detectors
 
-`hosts/` holds the probes of DAGr, ERA-Det and BEVFusion. `reproduce/2_probe_dagr.sh` and `reproduce/3_bevfusion.sh`
-rerun the DAGr and BEVFusion probes after `hosts/dagr/setup_env.sh` and `hosts/bevfusion/setup_env.sh`. The CAFR and
-FAOD fine-tunes and probes ran inside the authors' training harness, which is not part of this repository; their
-weights and outputs are in the data archive.
+`hosts/` holds the probes of DAGr, ERA-Det, BEVFusion and UniTR. `reproduce/2_probe_dagr.sh`,
+`reproduce/3_bevfusion.sh` and `reproduce/4_unitr.sh` rerun the DAGr, BEVFusion and UniTR probes after
+`hosts/dagr/setup_env.sh`, `hosts/bevfusion/setup_env.sh` and `hosts/unitr/setup_env.sh`; UniTR and UniTR+LSS use
+the checkpoints released with UniTR. The CAFR and FAOD fine-tunes and probes ran inside the authors' training
+harness, which is not part of this repository; their weights and outputs are in the data archive.
 
 ## License
 

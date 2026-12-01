@@ -397,3 +397,99 @@ c1_sens_v2:   # c1_sens_v1 with label-speed bins (2026-11-29, queue v17, frozen 
   report: >-
     lambda_lab, rows and centre errors per arm and variant, the same per label-speed bin (1-4, 4-8, 8-12 and above
     12 m/s) as in c1_v2.speed_report, and C1-1 to C1-5 and C1-7 per variant
+c2_unitr:   # analysis C2 (2026-12-01, queue v18b): a second camera-LiDAR detector, UniTR, under the stale inputs of C1;
+            # xscripts/xc2_run.py with xcal/c2.py; frozen and time-stamped before the probes
+  why: >-
+    C1 rests on one camera-LiDAR detector (BEVFusion, separate camera and LiDAR encoders fused in a bird's-eye-view
+    map). C2 repeats it on UniTR (ICCV 2023), whose one transformer backbone with shared weights processes camera and
+    LiDAR tokens together, with the arms, rows, matching, strata, intervals and thresholds of c1_v2, and adds one
+    prospective prediction (C2-5). There is no LiDAR-only UniTR model, so C1-5 has no counterpart.
+  hosts: >-
+    UniTR at commit 81c323e2c598257e0d273f0284b655cd543a1ee5 (github.com/Haiyang-W/UniTR), config
+    tools/cfgs/nuscenes_models/unitr.yaml with the checkpoint its README gives for that config; one edit of the clone
+    (hosts/unitr/patch_unitr.py: the data sets other than nuScenes become optional imports); acceptance of the
+    synchronous setting with UniTR's own tools/test.py in queue v18a (mAP 70.1 and NDS 73.0 within 1 point).
+  arms:   # hosts/unitr/make_variants_unitr.py: the arms of C1 in UniTR's data infos (cam<k> every camera k frames
+          # older, 12 Hz; lidar<k> the LiDAR sweep k sweeps older, 20 Hz, with its own 9 earlier sweeps; both<kc>_<kl>)
+    unitr: [sync, cam1, cam2, cam3, lidar2, lidar5, both3_5]
+  probe: >-
+    hosts/unitr/probe_unitr.py: UniTR's dataset in test mode makes every input from the keyframe's info with the arm's
+    fields; boxes of LiDAR-stale arms are moved to the keyframe LiDAR frame; ground truth with at least one LiDAR point
+  match: {center_dist_m: 2.0, arm_disp_factor: 1.2, class_aware: true}   # arm radius 2 m + 1.2 |v| age, as c1_v2
+  rows: {v_min_mps: 1.0, score_min: 0.3, match_score_floor: 0.05, gate_m: 1.0, gate_disp_factor: 1.2,
+         track_gate_m: 2.0}
+  strata: {npts_edges: [1, 10, 50, 200], dist_edges_m: [0, 20, 35, 54], speed_edges_mps: [1, 4, 8, 12]}
+  speed_report: as c1_v2.speed_report, for UniTR; descriptive, not an endpoint
+  intervals: >-
+    scene-level delete-one jackknife-t over the 150 val scenes at statistics.level; cross-fit over 2 scene folds
+  metric: >-
+    UniTR's own nuScenes evaluation (pcdet nuscenes_utils.transform_det_annos_to_nusc_annos and the devkit's
+    NuScenesEval, detection_cvpr_2019) of the sync arm and of every stale arm before correction, with the cross-fitted
+    lambda_hat correction and with forecasting at trust 1; a keyframe without the history an arm needs keeps its sync
+    boxes, as in C1
+  endpoints:
+    C2-1: >-
+      label-free trust agrees with the label readout on every stale arm (cam1, cam2, cam3, lidar2, lidar5, both3_5),
+      |lambda_hat - lambda_lab| at most max(0.10, 0.25 |lambda_lab|)
+    C2-2: >-
+      the precise cue keeps the trust, lambda_lab of lidar2 and lidar5 at least 0.7 and of cam1, cam2 and cam3 at most
+      0.3
+    C2-3: >-
+      camera trust rises where LiDAR is sparse, arm cam3, lambda_lab of objects with 1 to 9 LiDAR points minus that of
+      objects with 200 or more, jackknife interval above 0
+    C2-4: >-
+      trust adds up, |lambda_lab(cam3) + lambda_lab(lidar5) - lambda_lab(both3_5)| at most 0.15 (all three at an age
+      of about 250 ms)
+    C2-5: >-
+      the two trusts share one unit (prospective), |lambda_lab(cam3) + lambda_lab(lidar5) - 1| at most 0.10 (camera
+      and LiDAR each about 250 ms old); the label-free sum is reported with it
+    C2-6: >-
+      correction, on lidar2 and lidar5 the label-free correction (cross-fitted lambda_hat) lowers the centre RMS of
+      moving labelled objects (reduction interval above 0) and raises NDS
+    C2-7: >-
+      measure trust first, on cam3 forecasting with trust 1 raises the centre RMS (reduction interval below 0) while
+      the lambda_hat correction changes it by less than 5 percent
+  verdict: SUPPORTED when C2-1, C2-2, C2-3, C2-4 and C2-5 hold; C2-6 and C2-7 are reported with the verdict
+c3_unitr_lss:   # analysis C3 (2026-12-01, queue v19): UniTR+LSS against UniTR; xscripts/xc3_run.py with xcal/c3.py;
+                # frozen and time-stamped before the probes
+  why: >-
+    C2 (queue v18b2) found no shift of camera trust towards objects with few LiDAR points in UniTR: cam3, 1 to 9 points
+    minus 200 or more, -0.000 [-0.006, 0.005], against 0.018 [0.011, 0.025] in BEVFusion. In UniTR only the LiDAR
+    tokens are written into the bird's-eye-view map that the head reads (pcdet/models/mm_backbone/unitr.py); image
+    tokens reach that map only through attention to LiDAR tokens. BEVFusion has its own camera-to-BEV branch (LSS).
+    Hypothesis, formed after seeing C2: a fusion model leans on the camera where LiDAR is sparse only when the camera
+    has its own path into the bird's-eye-view map. UniTR+LSS is UniTR with an LSS camera-to-BEV branch (predicted
+    depth) and a convolutional fuser, with the same backbone, LiDAR path and head, trained separately by UniTR's
+    authors.
+  hosts: >-
+    UniTR at commit 81c323e2c598257e0d273f0284b655cd543a1ee5, config tools/cfgs/nuscenes_models/unitr+lss.yaml with the
+    checkpoint UniTR's README gives for it; acceptance of the synchronous setting with UniTR's tools/test.py in queue
+    v19 (mAP 70.5 and NDS 73.3 within 1 point). UniTR itself: the shards of analysis C2 (queue v18b2).
+  arms:   # the variants of analysis C2 (hosts/unitr/make_variants_unitr.py)
+    unitr_lss: [sync, cam1, cam2, cam3, lidar2, lidar5, both3_5]
+  probe: hosts/unitr/probe_unitr_lss.py (hosts/unitr/probe_unitr.py with unitr+lss.yaml)
+  match: {center_dist_m: 2.0, arm_disp_factor: 1.2, class_aware: true}   # as c2_unitr
+  rows: {v_min_mps: 1.0, score_min: 0.3, match_score_floor: 0.05, gate_m: 1.0, gate_disp_factor: 1.2,
+         track_gate_m: 2.0}
+  strata: {npts_edges: [1, 10, 50, 200], dist_edges_m: [0, 20, 35, 54], speed_edges_mps: [1, 4, 8, 12]}
+  intervals: >-
+    scene-level delete-one jackknife-t over the 150 val scenes at statistics.level; the comparison with UniTR pairs
+    the per-scene sums of both models by scene
+  metric: as c2_unitr, for UniTR+LSS
+  endpoints:
+    C3-1: >-
+      the camera path adds the shift: arm cam3, lambda_lab of objects with 1 to 9 LiDAR points minus that of objects
+      with 200 or more, UniTR+LSS minus UniTR, paired over the scenes, jackknife interval above 0
+    C3-2: >-
+      UniTR+LSS leans on the camera where LiDAR is sparse: its own cam3 difference of C3-1, jackknife interval above 0
+      (the rule of C1-3 and C2-3)
+    C3-3: label-free trust agrees with the label readout on every stale arm of UniTR+LSS (the rule of C2-1)
+    C3-4: the precise cue keeps the trust (the rule of C2-2)
+    C3-5: trust adds up (the rule of C2-4)
+    C3-6: the two trusts share one unit (the rule of C2-5)
+    C3-7: correction (the rule of C2-6)
+    C3-8: measure trust first (the rule of C2-7)
+  report: >-
+    camera trust (cam1, cam2, cam3) of UniTR+LSS and UniTR and its paired difference; the strata, speed bins and
+    nuScenes metrics of c2_unitr for UniTR+LSS
+  verdict: SUPPORTED when C3-1 and C3-2 hold; C3-3 to C3-8 and the report are given with the verdict
