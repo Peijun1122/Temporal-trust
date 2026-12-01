@@ -9,8 +9,6 @@ Universiti Malaya
 
 </div>
 
-<p align="center"><a href="README_zh.md">中文说明</a></p>
-
 ## Overview
 
 Multisensor detectors fuse inputs captured at different moments, and latency is usually compensated as if a
