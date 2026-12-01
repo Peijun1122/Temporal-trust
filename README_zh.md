@@ -24,7 +24,8 @@ mkdir -p /root/autodl-tmp/paper11
 git clone https://github.com/Peijun1122/Temporal-trust.git /root/autodl-tmp/paper11/code
 cd /root/autodl-tmp/paper11/code
 export BASE_PYTHON=$(command -v python3) BASE_PY=$(command -v python3)
-tar -xf P11_repro.tar -C /           # 下面的数据包
+tar -xf P11_repro.tar -C /           # 下面的两个数据包
+tar -xf P11_repro_unitr.tar -C /
 bash reproduce/0_selftest.sh         # 自检；最后一行应为 RUN_SELFTESTS ALL PASSED
 bash reproduce/1_freeze.sh           # 冻结判据和代码，再通过网络打时间戳
 WORKERS=24 bash reproduce/5_analyze.sh
@@ -46,11 +47,11 @@ WORKERS=24 bash reproduce/5_analyze.sh
 
 ## 数据和权重
 
-[Google 云盘文件夹](https://drive.google.com/drive/folders/1HMudxsVAhoOAkUIYdZUTLD6e_sUj9yAy) 里的 `P11_repro.tar` 包含各检测器的探针输出、训练好的权重，以及原始运行的登记和结果。
+[Google 云盘文件夹](https://drive.google.com/drive/folders/1HMudxsVAhoOAkUIYdZUTLD6e_sUj9yAy) 里有两个数据包：`P11_repro.tar` 包含 RGB-事件检测器和 BEVFusion 的探针输出、训练好的权重，以及原始运行的登记和结果；`P11_repro_unitr.tar` 补上 UniTR 和 UniTR+LSS 的探针输出、精度核对、登记和结果。
 
 ## 检测器
 
-`hosts/` 里是 DAGr、ERA-Det、BEVFusion 和 UniTR 的探针。建好 `hosts/dagr/setup_env.sh`、`hosts/bevfusion/setup_env.sh` 和 `hosts/unitr/setup_env.sh` 的环境后，`reproduce/2_probe_dagr.sh`、`reproduce/3_bevfusion.sh` 和 `reproduce/4_unitr.sh` 可以重跑 DAGr、BEVFusion 和 UniTR 的探测；UniTR 和 UniTR+LSS 用 UniTR 公开的权重。CAFR 和 FAOD 的微调和探测在作者的训练框架里运行，这个框架不在本仓库里；它们的权重和探针输出都在数据包中。
+`hosts/` 里是 DAGr、ERA-Det、BEVFusion 和 UniTR 的探针。建好 `hosts/dagr/setup_env.sh`、`hosts/bevfusion/setup_env.sh` 和 `hosts/unitr/setup_env.sh` 的环境后，`reproduce/2_probe_dagr.sh`、`reproduce/3_bevfusion.sh` 和 `reproduce/4_unitr.sh` 可以重跑 DAGr、BEVFusion 和 UniTR 的探测；UniTR 和 UniTR+LSS 用 UniTR 公开的权重。CAFR 和 FAOD 的微调和探测在作者的训练框架里运行，这个框架不在本仓库里；它们的权重和探针输出都在 `P11_repro.tar` 中。
 
 ## 许可证
 

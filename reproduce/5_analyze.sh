@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Step 5 (CPU): every analysis of the paper on the probe outputs of the released archive (or of steps 2 to 4)
+# Step 5 (CPU): every analysis of the paper on the probe outputs of the released archives (or of steps 2 to 4)
 # extracted into $P11_ROOT, checked against the registration of step 1. Each analysis writes
 # $P11_ROOT/explore/results/<analysis>_<time>/ with a json and a markdown summary. The BEVFusion and UniTR analyses
 # compute the nuScenes metrics with the environments of hosts/bevfusion/setup_env.sh and hosts/unitr/setup_env.sh and

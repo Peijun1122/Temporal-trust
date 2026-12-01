@@ -31,13 +31,14 @@ mkdir -p /root/autodl-tmp/paper11
 git clone https://github.com/Peijun1122/Temporal-trust.git /root/autodl-tmp/paper11/code
 cd /root/autodl-tmp/paper11/code
 export BASE_PYTHON=$(command -v python3) BASE_PY=$(command -v python3)
-tar -xf P11_repro.tar -C /           # the archive below
+tar -xf P11_repro.tar -C /           # the two archives below
+tar -xf P11_repro_unitr.tar -C /
 bash reproduce/0_selftest.sh         # self-tests; the last line reads RUN_SELFTESTS ALL PASSED
 bash reproduce/1_freeze.sh           # freezes the criteria and the code, then time-stamps them over the network
 WORKERS=24 bash reproduce/5_analyze.sh
 ```
 
-The new registration supersedes the original ones restored from the archive, which stay in `explore/registration`
+The new registration supersedes the original ones restored from the archives, which stay in `explore/registration`
 for comparison. Without network access the time stamp fails; the freeze still holds, and `ALLOW_UNSTAMPED=1` in
 front of the last command runs the analyses. They write `/root/autodl-tmp/paper11/explore/results/<analysis>_<time>/`:
 
@@ -57,9 +58,10 @@ set.
 
 ## Data and weights
 
-The [Google Drive folder](https://drive.google.com/drive/folders/1HMudxsVAhoOAkUIYdZUTLD6e_sUj9yAy) holds
-`P11_repro.tar`: the probe outputs of every detector, the trained weights, and the registrations and results of the
-original runs.
+The [Google Drive folder](https://drive.google.com/drive/folders/1HMudxsVAhoOAkUIYdZUTLD6e_sUj9yAy) holds two
+archives. `P11_repro.tar` has the probe outputs of the RGB-event detectors and BEVFusion, the trained weights, and the
+registrations and results of the original runs; `P11_repro_unitr.tar` adds the probe outputs, accuracy checks,
+registrations and results of UniTR and UniTR+LSS.
 
 ## Detectors
 
@@ -67,7 +69,7 @@ original runs.
 `reproduce/3_bevfusion.sh` and `reproduce/4_unitr.sh` rerun the DAGr, BEVFusion and UniTR probes after
 `hosts/dagr/setup_env.sh`, `hosts/bevfusion/setup_env.sh` and `hosts/unitr/setup_env.sh`; UniTR and UniTR+LSS use
 the checkpoints released with UniTR. The CAFR and FAOD fine-tunes and probes ran inside the authors' training
-harness, which is not part of this repository; their weights and outputs are in the data archive.
+harness, which is not part of this repository; their weights and outputs are in `P11_repro.tar`.
 
 ## License
 
