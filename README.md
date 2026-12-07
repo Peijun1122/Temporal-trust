@@ -3,9 +3,11 @@
 
 ## Multisensor object detectors learn how far to trust stale inputs
 
-Peijun Shi, Chee-Onn Chow, Wei Ru Wong
+Peijun Shi<sup>1,2</sup>, Yiyi Zhang<sup>3</sup>, Chee-Onn Chow<sup>2</sup>, Wei Ru Wong<sup>2</sup>
 
-Universiti Malaya
+<sup>1</sup>Guangxi Clean Energy Technology Innovation Center<br>
+<sup>2</sup>Universiti Malaya<br>
+<sup>3</sup>Guangxi University
 
 </div>
 

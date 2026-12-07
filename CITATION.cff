@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Shi
     given-names: Peijun
-    affiliation: Universiti Malaya
+    affiliation: "Guangxi Clean Energy Technology Innovation Center; Universiti Malaya"
 repository-code: "https://github.com/Peijun1122/temporal-trust"
 license: Apache-2.0
 preferred-citation:
@@ -15,7 +15,10 @@ preferred-citation:
   authors:
     - family-names: Shi
       given-names: Peijun
-      affiliation: Universiti Malaya
+      affiliation: "Guangxi Clean Energy Technology Innovation Center; Universiti Malaya"
+    - family-names: Zhang
+      given-names: Yiyi
+      affiliation: Guangxi University
     - family-names: Chow
       given-names: Chee-Onn
       affiliation: Universiti Malaya
