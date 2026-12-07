@@ -2,8 +2,8 @@
 
 DAGr (github.com/uzh-rpg/dagr at 0b1d3170) pairs the event window [t_(i-1), t_i), which ends at the label time t_i,
 with the previous image i - 1 in training and evaluation. Its reference arm is therefore lag 1: the synchronous frame i
-lies outside its training pairing, its kappa is exploratory and the cell is outside the PE5 set (contract 7.3,
-preregistration section 4). DAGr keeps no state across samples, so every decision time is a stateless forward.
+lies outside its training pairing, its kappa is exploratory and the cell is outside the PE5 set.
+DAGr keeps no state across samples, so every decision time is a stateless forward.
 
 Decision times and labels are DAGr's own test pairs and ground-truth filter: tracks.npy scaled by 1/2, cropped to
 [0, 319] x [0, 214], classes car (car, bus, truck) and pedestrian, kept when w > 10, h > 10 and diagonal > 15 (strict:
@@ -420,7 +420,7 @@ def event_digest(seq_dirs):
 
 # ----------------------------------------------------------------------------------------------- compatibility
 # DAGr pins torch 1.11, and its code needs torch_geometric <= 2.3 (it pins no version); setup_env.sh installs torch 2.8
-# and torch_geometric 2.6.1. An audit of both library versions along the inference path (2026-11-27) found three
+# and torch_geometric 2.6.1. An audit of both library versions along the inference path found three
 # differences. Dagr applies one patch for each before the first forward; the DAGr clone stays at its pinned commit.
 # 1. Crash: DAGr's components.Cartesian (an nn.Module) runs T.Cartesian.__call__(self, data). torch_geometric 2.4 moved
 #    the body to forward(), and BaseTransform.__call__ = self.forward(copy.copy(data)) re-enters DAGr's forward

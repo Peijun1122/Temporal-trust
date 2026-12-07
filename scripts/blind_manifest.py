@@ -1,4 +1,4 @@
-"""SHA-256 manifests for the OSF addenda (contract section 8; preregistration sections 4 and 10).
+"""SHA-256 manifests for the addenda to the frozen registration.
 
 python scripts/blind_manifest.py --what dagr   --out $P11_ROOT/registration [--ckpt FILE]
 python scripts/blind_manifest.py --what phase2 --out $P11_ROOT/registration
@@ -8,7 +8,7 @@ python scripts/blind_manifest.py --verify $P11_ROOT/registration/blind_manifest_
 configuration files (p11.manifest) plus the size and SHA-256 of the DAGr checkpoint (--ckpt, default
 $P11_ROOT/weights/dagr/dagr_s_50.pth), the "DAGr hash addendum" posted before the blind probe. --what phase2 writes
 phase2_hashes.json (p11/gateb.py, p11/motion.py, p11/crossfit.py), posted before the first phase-2 probe. Files go
-through p11.guard and are never overwritten. The digest printed last is the line for the OSF addendum.
+through p11.guard and are never overwritten. The digest printed last is the line for the addendum.
 --verify FILE recomputes a manifest on this code tree and exits 0 when it matches, 2 when it does not.
 """
 import argparse
@@ -70,7 +70,7 @@ def main(argv=None):
     if "checkpoint" in m:
         print("[manifest] checkpoint {}: {} bytes, SHA-256 {}".format(m["checkpoint"]["path"], m["checkpoint"]["bytes"],
                                                                      m["checkpoint"]["sha256"]))
-    print("[manifest] OSF addendum: {} manifest SHA-256 {}".format(a.what, m["sha256"]))
+    print("[manifest] addendum: {} manifest SHA-256 {}".format(a.what, m["sha256"]))
     return 0
 
 

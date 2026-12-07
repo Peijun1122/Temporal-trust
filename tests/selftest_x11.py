@@ -1,7 +1,7 @@
-"""Self-test of the xcal pilot orchestrator (xcal contract version 3, sections 9, 8 and 13, WP-E): xscripts/x11.py
+"""Self-test of the xcal pilot orchestrator: xscripts/x11.py
 --dry-run for every stage with a temporary P11_ROOT and a temporary explore config, with no process started (p11.py's
 run_jobs, run_cmd, run_capture, gpu_usage, warn_busy and warn_shutdown are recorders that a dry run must leave unused)
-and xcal.freeze replaced by a stand-in, so the other work packages' files are not needed: the registration refusals
+and xcal.freeze replaced by a stand-in, so the files of the other modules are not needed: the registration refusals
 (none, not verified, xcal.freeze not loadable, no RFC 3161 token SHA256SUMS.tsr with the stamp command in the refusal),
 the ALLOW_UNSTAMPED=1 override (every registered stage runs, with a loud warning; another value is refused), the command
 lines and flags of every stage (the xap stage of xscripts/xap_run.py included), the probe-cell skip rules (no
@@ -75,19 +75,19 @@ ANALYSIS = {  # contract section 9: cell -> (dumps root, dataset, host)
     "era_dsec_hr": ("dumps", "dsec", "era"), "era_dsec_ctaa": ("dumps", "dsec", "era"),
     "era_dsec_noctaa": ("dumps", "dsec", "era"),
 }
-# confirmatory round (criteria confirm_v3, 2026-11-28): twelve CAFR cells, stride 1, group confirm
+# confirmatory round (criteria confirm_v3): twelve CAFR cells, stride 1, group confirm
 CONFIRM = dict(("x_cafr_fix%d_s%d_st1" % (k, s), SERVER_ROOT + "/runs/explore/cafr_pku_fix%d_s%d/final.pt" % (k, s))
                for k, seeds in ((0, (1, 2)), (1, (0, 1, 2)), (2, (1, 2)), (3, (0, 1, 2))) for s in seeds)
 CONFIRM.update(("x_cafr_mix_s%d_st1" % s, SERVER_ROOT + "/runs/cafr_pku_s%d/final.pt" % s) for s in (1, 2))
 SECTION2.update((c, ("cafr", ck, "/root/autodl-tmp/PKU_SOD", CAFR_ARGS_ST1)) for c, ck in CONFIRM.items())
 ANALYSIS.update((c, ("explore/dumps", "pku", "cafr")) for c in CONFIRM)
-# analysis B (2026-11-29): CAFR fine-tuned on DSEC-Det at fixed frame ages, group dsec, dataset dsec_det640
+# analysis B: CAFR fine-tuned on DSEC-Det at fixed frame ages, group dsec, dataset dsec_det640
 DSEC_ARGS = ["--labels", "dsecdet", "--labels-root", SERVER_ROOT + "/labels/dsecdet_frn", "--stride", "1", "--ks",
              "1,2,3", "--arms", "sync,lag,withheld,events_withheld", "--batch", "4", "--dets"]
-# seeds 1 and 2 added by queue v13 (2026-11-29)
+# seeds 1 and 2 (replication)
 DSEC_B = dict(("x_cafr_dsec_fix%d_s%d" % (k, sd), SERVER_ROOT + "/runs/explore/cafr_dsec_fix%d_s%d/final.pt"
                % (k, sd)) for k in (0, 1, 2) for sd in (0, 1, 2))
-DSEC_B["x_cafr_dsec_fix1_s3"] = SERVER_ROOT + "/runs/explore/cafr_dsec_fix1_s3/final.pt"   # spare (v16)
+DSEC_B["x_cafr_dsec_fix1_s3"] = SERVER_ROOT + "/runs/explore/cafr_dsec_fix1_s3/final.pt"   # spare
 SECTION2.update((c, ("cafr", ck, "/root/autodl-tmp/DSEC", DSEC_ARGS)) for c, ck in DSEC_B.items())
 ANALYSIS.update((c, ("explore/dumps", "dsec640", "cafr")) for c in DSEC_B)
 FAILS = []
@@ -181,7 +181,7 @@ def run_bash(bash, args, env, timeout=180):
 
 
 class FakeFreeze(object):
-    """Stand-in for xcal.freeze (WP-G): newest() returns .reg, verify() returns (.ok, .problems)."""
+    """Stand-in for xcal.freeze: newest() returns .reg, verify() returns (.ok, .problems)."""
 
     def __init__(self):
         self.reg, self.ok, self.problems, self.calls = None, True, [], []
@@ -218,7 +218,7 @@ def setup(tmp):
     tr_path = dump_yaml(os.path.join(tmp, "config", "training_explore.yaml"), tr)
     with open(os.path.join(CODE, "config", "explore.yaml"), encoding="utf-8") as f:
         ex = yaml.safe_load(f)
-    # the dry runs below keep the four pilot cells of contract section 2; the follow-up cells of 2026-11-27 (stride 1,
+    # the dry runs below keep the four pilot cells; the follow-up cells (stride 1,
     # DAGr) are checked in the real file against SECTION2 in main
     for cell in [c for c in ex["cells"] if c not in PILOT4]:
         del ex["cells"][cell]
@@ -322,7 +322,7 @@ def main(tmp):
     check("registration: REG naming a missing folder is refused", code == 1 and "not found" in out, out[-200:])
     fake.ok, fake.problems = True, []
 
-    # ---------------------------------------------------------------- RFC 3161 token (contract 9, version 2)
+    # ---------------------------------------------------------------- RFC 3161 token
     token = os.path.join(regdir, "SHA256SUMS.tsr")
 
     def staged(st, env_value=None):
@@ -717,7 +717,7 @@ def main(tmp):
         check("explore.yaml: fix0/fix2 read the export of their entry in config/training_explore.yaml (host cafr, seed "
               "listed)", links and all(links), links)
     else:
-        print("SKIP explore.yaml vs config/training_explore.yaml  (WP-D file not written yet)")
+        print("SKIP explore.yaml vs config/training_explore.yaml  (file not written yet)")
 
     # ---------------------------------------------------------------- x11.py as a command (no stand-ins)
     root_cli = os.path.join(tmp, "root_cli")

@@ -1,4 +1,4 @@
-"""nuScenes val infos for mmdetection3d's BEVFusion configs from a val-only extraction (analysis C, 2026-11-29).
+"""nuScenes val infos for mmdetection3d's BEVFusion configs from a val-only extraction (analysis C).
 
 mmdet3d's tools/create_data.py stops at the first train sample whose LiDAR file is missing, and the data folder holds
 only the 150 val scenes (upload/nusc_extract_val.py). This script therefore runs mmdet3d's own converter

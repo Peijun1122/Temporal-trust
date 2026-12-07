@@ -1,17 +1,14 @@
-"""Self-test of the pilot projection and the blinded precision check (WP31) on synthetic shards (tests.synth).
+"""Self-test of the pilot projection on synthetic shards (tests.synth).
 
 pilot_check.py: the projection equals the jackknife SE of log kappa (p11.ep_gateu.kappa_cell) times
 sqrt(n_pilot / n_total); level_cap is 2 above the limit and none below it; the exit code is 0 in both cases; no
-kappa estimate is written. precision_check.py: the JSON holds standard errors, counts, thresholds and decisions only
-(every numeric leaf is checked by name) and the printed lines name no estimate; the PE6 demotion flag follows the
-threshold.
+kappa estimate is written.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_pilot.py <tmpdir>   (numpy and yaml only; no detector, no torch)
 """
 import json
 import math
 import os
-import re
 import subprocess
 import sys
 
@@ -25,7 +22,6 @@ from tests import synth  # noqa: E402
 
 FAILS = []
 MAIN = ("sync", "lag", "shift", "shift_rand")
-VALUE = ("sync", "lag", "shift", "withheld", "events_withheld")
 
 
 def check(name, cond, info=""):
@@ -39,17 +35,6 @@ def run(script, args):
     r = subprocess.run([sys.executable, os.path.join(CODE, "scripts", script)] + args, cwd=CODE, env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return r.returncode, r.stdout.decode("utf-8", "replace")
-
-
-def leaves(obj, path=()):
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            yield from leaves(v, path + (str(k),))
-    elif isinstance(obj, list):
-        for v in obj:
-            yield from leaves(v, path)
-    else:
-        yield path, obj
 
 
 def keys_of(obj):
@@ -98,43 +83,6 @@ def main(tmp):
                                     "--out", os.path.join(tmp, "pilot_none")])
     check("pilot: no pilot shard is an input error (exit 1)", c3 == 1 and "no shard" in t3)
 
-    # ---------------------------------------------------------------- precision
-    vs = synth.synth_cell("cafr_pku_s0", 15, 22, arms=VALUE, lam=0.4, sigma_e=2.0, sigma_r=1.5, noise_px=0.4,
-                          with_dets=True, mode="stateless")
-    synth.write_shards(vs, dumps, "cafr_pku_s0")
-    cfg2 = dict(cfg)
-    cfg2["registration"] = dict(reg, strata=dict(reg["strata"], pku=dict(reg["strata"]["pku"],
-                                                                         fast_rho_per_interval=0.03)))
-    cfg2_path = os.path.join(tmp, "analysis.yaml")  # the synthetic objects move slowly: a lower fast threshold
-    with open(cfg2_path, "w", encoding="utf-8") as f:
-        yaml.safe_dump(cfg2, f, sort_keys=False)
-    base = ["--dumps", dumps, "--cell", "cafr_pku_s0", "--fold", "0", "--counts", os.path.join(tmp, "no_counts"),
-            "--config", cfg2_path, "--B", "300"]
-    oa, ob = os.path.join(tmp, "prec_a"), os.path.join(tmp, "prec_b")
-    ca, ta = run("precision_check.py", base + ["--se-max", "1e-9", "--out", oa])
-    cb, tb = run("precision_check.py", base + ["--se-max", "1e9", "--out", ob])
-    ra = json.load(open(os.path.join(oa, "precision.json"), encoding="utf-8")) if ca == 0 else {}
-    rb = json.load(open(os.path.join(ob, "precision.json"), encoding="utf-8")) if cb == 0 else {}
-    check("precision: both runs write precision.json (exit 0)", ca == 0 and cb == 0, (ta + tb)[-400:])
-    se6 = (rb.get("pe6") or {}).get("se_projected")
-    check("precision: the PE6 projected SE is finite on the synthetic fold", se6 is not None and se6 > 0, str(se6))
-    check("precision: the demotion flag follows the threshold",
-          ra.get("pe6_demoted") is True and rb.get("pe6_demoted") is (se6 is None))
-    check("precision: three fold recordings of 15, projections use sqrt(3 / 15)",
-          rb.get("n_fold") == 3 and rb.get("n_total") == 15 and rb["h2_k1"]["se_fold"] is not None and
-          abs(rb["h2_k1"]["se_projected"] - rb["h2_k1"]["se_fold"] * math.sqrt(3 / 15)) < 1e-12 and
-          rb["pe4_proxy"]["se_projected_points"] is not None)
-    allowed = re.compile(r"^(se_.*|n_.*|fold|n_folds|B|ks)$")
-    bad = []
-    for path, v in leaves(rb):
-        if isinstance(v, bool) or v is None or isinstance(v, str):
-            continue
-        if not allowed.match(path[-1]):
-            bad.append("/".join(path))
-    check("precision: every numeric value is a standard error, a count or a threshold", not bad, bad[:5])
-    words = ("estimate", "mean", "ratio", "kappa", "rho*", "mAP", "lambda0 =", "AP75 =")
-    hits = [w for w in words if w.lower() in (ta + tb).lower()]
-    check("precision: the printed lines name no estimate, mean or ratio", not hits, hits)
     print("SELFTEST pilot", "FAILED: " + ", ".join(FAILS) if FAILS else "ALL PASSED")
     return 1 if FAILS else 0
 

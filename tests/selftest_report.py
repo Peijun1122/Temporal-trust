@@ -1,4 +1,4 @@
-"""Self-test of p11.report (WP16): gate A with jackknife intervals and fallbacks, the paired contrast (H6), lambda per
+"""Self-test of p11.report: gate A with jackknife intervals and fallbacks, the paired contrast (H6), lambda per
 lag and total-rho bin, controls with the new bias share, strata, the descriptive outputs, the PE1 and H6 endpoint
 wrappers, SIMEX of several statistics and compatibility with the minimal registration of tests/selftest_p11.py.
 

@@ -1,10 +1,10 @@
-"""Self-test of the gate B secondary analyses (WP09, p11/gateb_secondary.py).
+"""Self-test of the gate B secondary analyses (p11/gateb_secondary.py).
 
 Images are built directly in the PolicyImage format of p11.gateb (no shards): objects with exact event-estimated
 displacement d, a frame-used box at c - lam d with the correct class and a frame-withheld box with a constant per-object
 offset and a wrong class (C = 2).
 
-Checks (WP09 specification): 1 correction C with the true lambda0 recovers the fresh box and beats always-frame;
+Checks: 1 correction C with the true lambda0 recovers the fresh box and beats always-frame;
 2 the oracle is never below per_output on the training data; 3 IRLS recovers known logistic coefficients; 4 with
 identical speeds inside each age the age-only rule equals the displacement rule; a run() smoke test with the learned
 selector, the oracle, the age-only rule and the gain per bin.
@@ -248,7 +248,7 @@ def test_run_smoke():
     need = {"disp_minus_age", "oracle_minus_age", "oracle_minus_disp", "learned_minus_disp", "gain_bin3"}
     check("run: status ok with the oracle, learned, age-only and gain-per-bin statistics",
           res["status"] == "ok" and need <= set(d["effects"]), str(sorted(d["effects"])))
-    check("run: the two preregistered readings are reported",
+    check("run: the two registered readings are reported",
           "age_only_reaches_oracle" in d["rule"] and "displacement_reaches_learned" in d["rule"], str(d["rule"]))
     check("run: gain in a high bin is positive (withheld box better there)", d["effects"]["gain_bin3"]["est"] > 0,
           str(d["effects"]["gain_bin3"]))

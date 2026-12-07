@@ -1,9 +1,9 @@
 """Compiles the CUDA ops of mmdetection3d's BEVFusion project (bev_pool_ext, voxel_layer) for the GPUs named in
-TORCH_CUDA_ARCH_LIST (analysis C, 2026-11-29, v11b).
+TORCH_CUDA_ARCH_LIST (analysis C).
 
 projects/BEVFusion/setup.py hardcodes -gencode for sm_70, sm_75, sm_80 and sm_86 without PTX, and torch's cpp_extension
 adds no arch flags of its own once user flags name an arch, so on the RTX 6000D (sm_120) the first bev_pool call failed
-with "no kernel image is available for execution on the device" (v11 smoke test). This script compiles the same
+with "no kernel image is available for execution on the device". This script compiles the same
 sources with the same macros into the same in-place modules, with SASS for every arch of TORCH_CUDA_ARCH_LIST
 (default 12.0) and PTX of the highest. Run from the mmdetection3d clone with the BEVFusion environment:
 

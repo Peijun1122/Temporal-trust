@@ -22,7 +22,7 @@ Base passes (sync, lag k, withheld, events_withheld) run at every decision time,
 soon as --dets or --anchors is set. --dets stores the post-NMS detections of every base pass, made by ERA-Flex's own
 post-processing at the thresholds of its configuration (confidence 0.1, class-wise NMS 0.45; checked at start).
 --anchors (dropout weights only) dumps at every decision time each anchor that the host rule can turn into a detection
-in some pass or in any stitched or logit-mixed output (p11.probecommon.AnchorCollector, contract section 3.4);
+in some pass or in any stitched or logit-mixed output (p11.probecommon.AnchorCollector);
 scripts/anchor_check.py replays them against the stored detections.
 
 Time convention. PKU: decision at frame i, events (t_i - 50 ms, t_i], the protocol frame is i (paired, k = 0).

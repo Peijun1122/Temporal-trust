@@ -1,5 +1,5 @@
 """Anchor replay check of one cell: offline host post-processing of the stored anchors must reproduce at least 99% of
-the stored post-NMS detections of every base pass (contract 3.4, E02 supplement). It runs in the single-recording
+the stored post-NMS detections of every base pass. It runs in the single-recording
 try of each value cell after acceptance, not in STAGE=try.
 
 python scripts/anchor_check.py --dumps $P11_ROOT/dumps --cell era_pku_ft [--recs a,b] --out FILE

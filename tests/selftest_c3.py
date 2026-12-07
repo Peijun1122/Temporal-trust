@@ -1,5 +1,5 @@
 """Self-test of analysis C3 (xcal/c3.py, xscripts/xc3_run.py, hosts/unitr/probe_unitr_lss.py,
-hosts/unitr/acceptance_lss.py; 2026-12-01, queue v19) on synthetic shards (built by tests/selftest_c1.py): a "UniTR+LSS"
+hosts/unitr/acceptance_lss.py) on synthetic shards (built by tests/selftest_c1.py): a "UniTR+LSS"
 set whose camera trust is 0.30 for objects with few LiDAR points and 0.05 for many, and a "UniTR" set with a flat camera
 trust of 0.01, with the same scene names. Checks: Python 3.8 grammar, LF and lines of at most 120 characters of the C3
 files; block c3_unitr_lss names the seven arms for unitr_lss with the match, rows and strata of c2_unitr, endpoints C3-1

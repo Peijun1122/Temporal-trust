@@ -1,4 +1,4 @@
-"""Self-test of the DSEC-Det to FRN label conversion (WP26): p11.frncsv and scripts/dsecdet_to_frn_csv.py.
+"""Self-test of the DSEC-Det to FRN label conversion: p11.frncsv and scripts/dsecdet_to_frn_csv.py.
 
 A synthetic DSEC folder (two sequences with every DSEC-Det class, boxes at the image border, a degenerate box, an
 image with only a bicycle, a track row without an image) is converted by the script in a subprocess. Checked: counts,

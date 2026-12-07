@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paper 11's UniTR environment at $P11_ROOT/envs/unitr (second camera-LiDAR detector, 2026-12-01): a conda prefix
+# The UniTR environment at $P11_ROOT/envs/unitr (second camera-LiDAR detector): a conda prefix
 # environment with Python 3.10, torch 2.8.0 for CUDA 12.8, torch_scatter 2.1.2, spconv 2.3 (imported by OpenPCDet, its
 # kernels unused by UniTR) and UniTR (OpenPCDet) from the HTTPS clone at $UNITR, installed in editable mode with its
 # seven CUDA ops (iou3d_nms, roiaware_pool3d, roipoint_pool3d, pointnet2 stack and batch, bev_pool, ingroup_inds)

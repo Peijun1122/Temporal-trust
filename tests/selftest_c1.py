@@ -131,7 +131,7 @@ def test_units(tmp):
     r2, rd = fus["lidar5"]["rows_lab"], fs["lidar5"]["rows_lab"]
     check("displacement-aware matching keeps more stale-LiDAR rows and still recovers the trust 0.90",
           rd > r2 and abs(fs["lidar5"]["lambda_lab"]["est"] - 0.9) < 0.05, (r2, rd, fs["lidar5"]["lambda_lab"]))
-    check("c1_v1 gives no speed bins (its results keep the keys of queues v12 to v16)",
+    check("c1_v1 gives no speed bins (its results keep the earlier keys)",
           not any(k.endswith("_by_speed") or k.endswith("_by_speed_m") for a in arms[1:] for k in fus[a]))
     # c1_v2: c1_v1 with the displacement-aware arm radius and speed bins
     f2 = C.model_result(synth(1, arms, trust_fusion), SPEC2, arms, 0.95)

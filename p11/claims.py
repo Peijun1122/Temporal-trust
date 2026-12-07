@@ -1,5 +1,5 @@
-"""Claim table: which clause of the title, abstract and introduction is written, with which wording (preregistration
-section 8, rows T1, A1-A10, I1-I14, U1-U3; contract 7.6 and 10.13).
+"""Claim table: which clause of the title, abstract and introduction is written, with which wording (rows T1,
+A1-A10, I1-I14, U1-U3).
 
 The texts (clause and prepared fallbacks) live in config/analysis.yaml (claims); the rules live here. RULES maps a row
 id to a function (results, reg) -> {"status", "key", "fill", "why", "also"}:

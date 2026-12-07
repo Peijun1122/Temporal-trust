@@ -1,5 +1,5 @@
-"""Phase 0: the registered values that follow from labels, raw events and synchronous-arm rows (preregistration
-section 5, P0-1 to P0-14; contract 7.1). No lag, shift, withheld or control outcome is read.
+"""Phase 0: the registered values that follow from labels, raw events and synchronous-arm rows (P0-1 to P0-14).
+No lag, shift, withheld or control outcome is read.
 
 python scripts/phase0_counts.py --counts $P11_ROOT/phase0/counts --sync $P11_ROOT/phase0/sync \
     --density $P11_ROOT/phase0/density --out $P11_ROOT/results/phase0_<time> [--B 500]
@@ -12,8 +12,8 @@ Inputs
 Datasets (strata keys) and their count cells: pku era_pku_s0, dsec era_dsec_hr, dsec_det640 cafr_dsecdet_ft, dsec_tomy
 cafr_dsec, dsec_dagr dagr_dsec; another count cell of the same dataset stands in when the named one is absent (noted).
 
-Proposals (phase0.json, block registration_proposals, the keys of contract 7.1, to be copied into config/analysis.yaml
-and the OSF text before any frame-intervention output is read):
+Proposals (phase0.json, block registration_proposals, to be copied into config/analysis.yaml before any
+frame-intervention output is read):
   strata.<ds>              P0-1 fast_rho_per_interval: upper quartile of rho over one interval among objects with rho
                            >= min_rho at k = 1, rounded to 0.05, at least min_rho; P0-2 small_size_px: lower quartile
                            of sqrt(w h) of the evaluated objects, rounded to 2 px; dsec_det640 and dsec_tomy take the
@@ -120,7 +120,7 @@ def shard_files(root, cell):
 
 
 def check_sync_only(sh, where):
-    """Phase 0 reads labels and synchronous rows only (contract R3): any other arm stops the script."""
+    """Phase 0 reads labels and synchronous rows only: any other arm stops the script."""
     arms = set(int(a) for a in np.unique(np.asarray(sh["arm"]).astype(np.int64))) if "arm" in sh else set()
     bad = sorted(arms - {schema.ARMS["sync"]})
     if bad:
@@ -1273,7 +1273,7 @@ def to_markdown(s):
     if s.get("notes"):
         lines += ["", "## Notes", ""] + ["- " + n for n in s["notes"]]
     lines += ["", "Copy registration_proposals of phase0.json into config/analysis.yaml (registration block) and the "
-                  "proposed --max-variants into config/cells.yaml, then into the OSF text, before any frame-intervention "
+                  "proposed --max-variants into config/cells.yaml, before any frame-intervention "
                   "output is read. If the gate A rule merged the strata, the paper writes \"fast or small objects\"."]
     return "\n".join(lines) + "\n"
 

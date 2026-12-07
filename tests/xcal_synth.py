@@ -1,4 +1,4 @@
-"""Synthetic p11.v2 shards with planted timing truths for the xcal self-test (WP-A helper of tests/selftest_xcal.py;
+"""Synthetic p11.v2 shards with planted timing truths for the xcal self-test (helper of tests/selftest_xcal.py;
 not a self-test itself; numpy only, no detector, no torch).
 
 Use (the self-test imports it; nothing runs on import):
@@ -15,7 +15,7 @@ index, PKU-like); the label box of a visible life is centred at x + j, j ~ N(0, 
 life id with give_tracks, else -1 (p11.analysis then associates the labels itself). Decision times: plan.decision_times
 (skip_first_us, kmax = max(ks)), every stride-th; meta['stride'] = stride.
 
-Detector model (contract section 13), x = true centre at the decision frame, u = v1 / |v1|, per-axis noise:
+Detector model, x = true centre at the decision frame, u = v1 / |v1|, per-axis noise:
   fused box at frame age k (sync k = 0; lag k; persistent mode: stream k)   x - lam_k (k - mu) v1 + N(0, noise_px^2)
   withheld (persistent: one independent draw per stream)                    x + b_w u + N(0, noise_wh_px^2)
   events_withheld (step and stateless only)                                 x + N(0, noise_ew_px^2)

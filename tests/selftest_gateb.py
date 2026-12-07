@@ -1,4 +1,4 @@
-"""Self-test of gate B (WP08, p11/gateb.py): PE4 policies, fits, cross-fitted refit jackknife, gate B rule, stitching.
+"""Self-test of gate B (p11/gateb.py): PE4 policies, fits, cross-fitted refit jackknife, gate B rule, stitching.
 
 Synthetic shards (schema.ShardWriter, the real anchor layout and host rule): objects move horizontally on separate
 lanes; the frame-used pass puts the box at c - lam d_k (lam = 1: the old position) with the correct class, the
@@ -6,7 +6,7 @@ frame-withheld pass keeps a constant per-object offset (so event-estimated displ
 (C = 2). Below rho of about 0.14 the stale box still passes IoU 0.75, above it only the withheld box can; no shared
 weight gets both the class (w >= 0.75) and the box (w <= 0.25).
 
-Checks (WP08 specification): 1 per-output fit picks (f, w) in high bins and (f, f) in low bins and beats shared and
+Checks: 1 per-output fit picks (f, w) in high bins and (f, f) in low bins and beats shared and
 fixed split by more than 1 point with a jackknife lower limit above 0; age bins for unlinked anchors and ground truth;
 2 frame always better: per-output equals always-frame and gate B fails; 3 shared w = 1 and w = 0 reproduce always and
 never frame exactly; 4 fold discipline (instrumented fit); 5 refit jackknife equals a naive loop built on apeval only;

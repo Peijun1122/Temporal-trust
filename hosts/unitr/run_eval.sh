@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Evaluates UniTR on the nuScenes validation set with UniTR's own tools/test.py (synchronous inputs, the published
-# setting) on one GPU with Paper 11's UniTR environment (2026-12-01). Usage:
+# setting) on one GPU with the UniTR environment. Usage:
 #   run_eval.sh <checkpoint> <gpu> <tag> [more test.py options]
 # The config is UniTR's tools/cfgs/nuscenes_models/unitr.yaml; DATA_PATH points at the OpenPCDet layout that
 # nusc_val_infos.py made ($P11_ROOT/unitr/data). Output goes to UniTR's own folder,

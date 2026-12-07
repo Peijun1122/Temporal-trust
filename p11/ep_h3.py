@@ -1,4 +1,4 @@
-"""H3, displacement and not age (PE3; contract 10.10, WP12): at equal size-relative displacement over the lag, neither
+"""H3, displacement and not age (PE3): at equal size-relative displacement over the lag, neither
 the stale frame's along-track pull (lambda) nor its size-normalized localization cost (C_nat / s^2) changes with frame
 age.
 
@@ -11,7 +11,7 @@ shortest eligible lag:
                    the attribution analysis), and C(b, k) = mean of (par^2 - par_sync^2) / s^2;
     L = sum_b w_b (log q(b, k_long) - log q(b, k_short)) / sum_b w_b,  ratio = exp(L).
 
-L is a function of per-recording sums, so its delete-one-recording jackknife (contract 9.2) gives the 90% interval on
+L is a function of per-recording sums, so its delete-one-recording jackknife gives the 90% interval on
 the log scale; p_tost = max of the two one-sided p-values against log 0.8 and log 1.25. A detector passes when both
 ratios lie inside [0.8, 1.25]; its p-value is the largest of the four one-sided p-values, and detectors are named by
 Holm at 0.05. Size rule: lambda of the smallest and the largest size tercile over the middle one in the eligible bins
@@ -312,7 +312,7 @@ def _entry(lam, cost, p, passed, cells, detail):
 
 
 def run(ctx, spec):
-    """PE3 endpoint (contract 9.3): per detector (era_pku_s0, faod_pku_ts_persist, CAFR seeds pooled) the age ratios
+    """PE3 endpoint: per detector (era_pku_s0, faod_pku_ts_persist, CAFR seeds pooled) the age ratios
     of lambda and of C_nat / s^2; p = max(p_tost_lambda, p_tost_cost) (intersection-union); Holm at spec.alpha (0.05).
     wording.verb: "sets this cost" (row I8; A4 "decides when") when Holm names detectors on both ratios, "sets this
     pull" (A4 "sets the size of this shift") when only the lambda ratio names detectors, None otherwise; the size rule
@@ -397,7 +397,7 @@ def run(ctx, spec):
 
 
 def _simex(ctx, info, h3b, elig, sigma_px, min_rho, spec):
-    """SIMEX of the pooled log lambda ratio (secondary, E16 (5)): every cell of the detector re-measured on
+    """SIMEX of the pooled log lambda ratio (secondary): every cell of the detector re-measured on
     pseudo-data sets with extra label jitter, one draw per recording shared by the cells (report.simex_multi), rebinned
     with the registered edges."""
     from . import report  # run-time import: report imports ep_h1, which this module also uses

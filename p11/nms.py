@@ -1,8 +1,8 @@
 """Host post-processing in numpy: thresholds and NMS of ERA-Det and FAOD (YOLOX), FRN (RetinaNet) and DAGr.
 
 Policy AP (PE4, gate C, the stitching decomposition) applies each detector's own threshold and NMS to the anchors
-that the probes store (contract 3.4); ``replay`` runs that post-processing on one stored pass and
-``reproduce_check`` verifies that it reproduces the stored post-NMS detections (E02 supplement: at least 99% of the
+that the probes store; ``replay`` runs that post-processing on one stored pass and
+``reproduce_check`` verifies that it reproduces the stored post-NMS detections (at least 99% of the
 detections of every base pass).
 
 Sources of the rules:

@@ -226,7 +226,7 @@ def main(tmp):
     a1, b1 = common(lag_t, sh_t, "rec1")
     want = (2 * csum(a0, "rec0") + csum(a1, "rec1")) / (2 * csum(b0, "rec0") + csum(b1, "rec1"))
     check("kappa weights a twice-drawn recording twice", abs(kb - want) < 1e-9, f"{kb:.6f} vs {want:.6f}")
-    # label jitter: for a shift-equivalent detector, kappa divided by the label-only jitter factor f is 1 (E16 (3));
+    # label jitter: for a shift-equivalent detector, kappa divided by the label-only jitter factor f is 1;
     # 24 recordings of 100 label times per jitter level keep the Monte Carlo error near 0.002 (fixed seeds)
     for jit_px, seed in ((0.7, 20261124), (1.5, 20261125)):
         kj, fj, nj = jitter_kappa(np.random.default_rng(seed), jitter=jit_px, n_rec=24, T=100)

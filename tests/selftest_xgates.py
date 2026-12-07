@@ -1,16 +1,15 @@
-"""Self-test of the xcal gates and freeze (xcal contract 2026-11-27, version 3, sections 6-8 and 13, WP-G; criteria
+"""Self-test of the xcal gates and freeze (criteria
 version 2).
 
 Checks:
-- config/xcal_criteria.yaml parses, has LF endings, is schema xcal.criteria.v2 (amended 2026-11-27, supersedes the
+- config/xcal_criteria.yaml parses, has LF endings, is schema xcal.criteria.v2 (amended, supersedes the
   version-1 registration, amendment text with the reasons), holds every key xcal/gates.py reads (a copy pruned to
-  gates.CRITERIA_KEYS gives the same gate results), keeps the frozen values of section 6 (label.match_iou replaced by
-  label.association, trust_min_rows 50, every other value of version 1 kept), and equals the contract's section 6 block
-  byte for byte when the contract file sits next to the code root (SKIP otherwise, e.g. on the server); check_criteria
-  reports a wrong schema and evaluate refuses it.
+  gates.CRITERIA_KEYS gives the same gate results), keeps the frozen values (label.match_iou replaced by
+  label.association, trust_min_rows 50, every other value of version 1 kept); check_criteria reports a wrong schema
+  and evaluate refuses it.
 - xcal.gates.evaluate on hand-made xcal.json documents (schema xcal.v2): verdicts GO, PARTIAL, NO_GO (trust), NO_GO
-  (correction) and INCONCLUSIVE; G1 trust reads lambda_hat_sub and lambda_lab_det (rows of contract 3.4 B) and G3 reads
-  sync_lag_det_ms (contract 3.4 C), never the version-1 readout statistics; fewer than trust_min_rows rows or a missing
+  (correction) and INCONCLUSIVE; G1 trust reads lambda_hat_sub and lambda_lab_det (label-free fast rows) and G3 reads
+  sync_lag_det_ms, never the version-1 readout statistics; fewer than trust_min_rows rows or a missing
   row count is insufficient and never a NO_GO trigger; boundary values; insufficient or missing statistics never
   trigger NO_GO; a correction computed at another internal delay than the registered one is not used; DSEC
   reportability from an xaudit document; evaluate does no file I/O and does not change its inputs; GATES.md text and
@@ -55,7 +54,7 @@ MU = {"x_faod_align_persist": 0, "x_cafr_fix0_s0": 0, "x_cafr_fix2_s0": 2, "x_ca
       "era_dsec_hr": 1, "era_dsec_ctaa": 1, "era_dsec_noctaa": 1}
 PLANTED = {"x_cafr_fix0_s0": 0.0, "x_cafr_fix2_s0": 80.0}
 
-# section 6 values that are not prose (the prose strings are covered by the byte comparison with the contract)
+# frozen values that are not prose
 EXPECTED = {
     "schema": "xcal.criteria.v2", "created": "2026-11-27", "amended": "2026-11-27",
     "supersedes": "xcal_20261127_023314",
@@ -92,7 +91,7 @@ EXPECTED = {
 TOP_KEYS = {"schema", "created", "amended", "supersedes", "amendment", "cells", "planted_internal_delay_ms",
             "correction_internal_delay_frames", "label_free", "label", "statistics", "gates", "decision", "dsec",
             "predictions"}
-ROWS = 400  # rows of contract 3.4 B in the hand-made documents (trust_min_rows is 50)
+ROWS = 400  # label-free fast rows in the hand-made documents (trust_min_rows is 50)
 
 
 def check(name, cond, info=""):
@@ -116,7 +115,7 @@ def raises(fn, exc):
 
 
 def load_modules():
-    """xcal.gates and xcal.freeze: package import, else by file path (xcal/__init__.py is WP-A's file)."""
+    """xcal.gates and xcal.freeze: package import, else by file path (xcal/__init__.py is 's file)."""
     try:
         from xcal import freeze, gates
         return gates, freeze, "package import"
@@ -263,7 +262,7 @@ def xaudit_doc(offset, delta):
 
 def fast(doc, cell, k, hat=None, lab=None, n=ROWS):
     """Set the G1 trust inputs of a cell at lag k: lambda_hat_sub (hat) and lambda_lab_det (lab), the label-free and
-    the label-referenced frame trust on the rows of contract 3.4 B; an IV without n gets n rows."""
+    the label-referenced frame trust on the label-free fast rows; an IV without n gets n rows."""
     c = doc["cells"][cell]
     if hat is not None:
         c["lambda_hat_sub"]["k{}".format(k)] = dict(hat, n=hat.get("n", n))
@@ -272,7 +271,7 @@ def fast(doc, cell, k, hat=None, lab=None, n=ROWS):
 
 
 def lag_det(doc, cell, sl):
-    """Set the G3 statistic sync_lag_det_ms of a cell (contract 3.4 C)."""
+    """Set the G3 statistic sync_lag_det_ms of a cell."""
     doc["cells"][cell]["sync_lag_det_ms"] = dict(sl, n=sl.get("n", 2 * ROWS))
 
 
@@ -284,20 +283,6 @@ def scen(*mutations):
 
 
 # ------------------------------------------------------------------------------------------------- criteria part
-def contract_block():
-    """Section 6 YAML block of the contract (bytes with LF), or None when the contract is not next to the code root."""
-    path = os.path.join(os.path.dirname(CODE), "xcal_contract_2026-11-27.md")
-    if not os.path.isfile(path):
-        return None
-    text = read_bytes(path).decode("utf-8").replace("\r\n", "\n")
-    i = text.find("## 6. Criteria file")
-    j = text.find("```yaml\n", i)
-    k = text.find("```", j + 8)
-    if i < 0 or j < 0 or k < 0:
-        return None
-    return text[j + 8:k].encode("utf-8")
-
-
 def prune(criteria, paths):
     out = {}
     for path in paths:
@@ -323,11 +308,11 @@ def test_criteria(gates):
     check("criteria values equal section 6 (thresholds, cells, delays, label-free settings)", not bad, str(bad))
     lf = crit.get("label_free") or {}
     gone = [k for k in ("pass_match_iou", "clock_match_iou") if k in lf]
-    check("criteria (contract version 2): pass_match_iou and clock_match_iou replaced by partner_score_min and "
+    check("criteria version 2: pass_match_iou and clock_match_iou replaced by partner_score_min and "
           "partner_match (motion gate with ambiguity margin 0.25, IoU fallback lag 0.5 / withheld 0.3)", not gone
           and set(lf.get("partner_match") or {}) == set(EXPECTED["label_free"]["partner_match"]), str(gone))
     lb = crit.get("label") or {}
-    check("criteria version 2 (contract version 3): label.match_iou replaced by label.association (motion gate, "
+    check("criteria version 2: label.match_iou replaced by label.association (motion gate, "
           "window 3 frames x 1.25 + 0.5 sizes, margin 0.25, IoU fallback 0.5 for labels without motion)",
           "match_iou" not in lb and set(lb.get("association") or {}) == set(EXPECTED["label"]["association"])
           and gates.check_criteria(crit) == [])
@@ -340,22 +325,13 @@ def test_criteria(gates):
           and all(w in amend for w in ("truncated", "IoU >= 0.5", "before any gate cell", "lambda_lab_det",
                                        "sync_lag_det_ms", "frozen version-1 code")), amend[:120])
     g1 = crit["gates"]["G1_readable"]
-    check("criteria version 2: G1 trust on the rows of contract 3.4 B against lambda_lab_det with trust_min_rows 50; "
+    check("criteria version 2: G1 trust on the label-free fast rows against lambda_lab_det with trust_min_rows 50; "
           "G3 statistic sync_lag_det_ms; NO_GO_trust against lambda_lab_det",
           g1.get("trust_min_rows") == 50 and "lambda_lab_det" in g1.get("trust_rule", "")
           and "3.4 B" in g1.get("trust_rule", "") and "insufficient" in g1.get("trust_rule", "")
           and str(crit["gates"]["G3_reversal"].get("statistic", "")).startswith("sync_lag_det_ms")
           and "sync_lag_det_ms" in crit["gates"]["G3_reversal"].get("pass", "")
           and "lambda_lab_det" in crit["decision"].get("NO_GO_trust", ""))
-    block = contract_block()
-    if block is None:
-        skip("criteria file equals the contract section 6 block byte for byte", "contract file not found")
-    elif set(crit) - TOP_KEYS:
-        skip("criteria file equals the contract section 6 block byte for byte",
-             "later analyses added blocks {}".format(sorted(set(crit) - TOP_KEYS)))
-    else:
-        check("criteria file equals the contract section 6 block byte for byte", raw == block,
-              "{} vs {} bytes".format(len(raw), len(block)))
     pruned = prune(crit, gates.CRITERIA_KEYS)
     xa = xaudit_doc("none", iv(3.0, -6.0, 12.0))
     same = True
@@ -464,7 +440,7 @@ def test_gates(gates, crit):
           "1 ms: G3 fails)", st(d) == ("PARTIAL", "pass", "pass", "fail")
           and d["gates"]["G3"]["fix2"]["lead_ms"] == 1.0, str(st(d)))
 
-    # rows of contract 3.4 B: trust_min_rows
+    # label-free fast rows: trust_min_rows
     miss60 = iv(0.15, 0.10, 0.20)
     d = ev(scen(lambda x: fast(x, ROLES["align"], 1, hat=miss60, n=49), lambda x: fast(x, ROLES["fix0"], 1, hat=miss60,
                                                                                      n=49)))
@@ -739,7 +715,7 @@ def test_gates(gates, crit):
 
 # --------------------------------------------------------------------------------------------- freeze helpers
 def make_code_copy(dst, freeze):
-    """Temporary code tree for the freeze tests: the WP-G files, the p11 modules they import, FROZEN_FIXED files
+    """Temporary code tree for the freeze tests: the freeze files, the p11 modules they import, FROZEN_FIXED files
     (copied when present, else stubs), stub configs and a stub xcal/__init__.py with CRLF endings."""
     for rel in ("p11/__init__.py", "p11/guard.py", "p11/manifest.py", "xcal/gates.py", "xcal/freeze.py",
                 "xscripts/xgates_run.py", "xscripts/xfreeze.py", "config/xcal_criteria.yaml"):

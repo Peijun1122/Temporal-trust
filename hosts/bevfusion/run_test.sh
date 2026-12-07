@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs mmdetection3d's tools/test.py for one BEVFusion config on one GPU with Paper 11's BEVFusion environment
-# (analysis C, 2026-11-29). Usage:
+# Runs mmdetection3d's tools/test.py for one BEVFusion config on one GPU with the BEVFusion environment
+# (analysis C). Usage:
 #   run_test.sh <name> <config, relative to the clone> <checkpoint> <gpu> <work dir> [--cfg-options items ...]
 # Output also goes to <work dir>/test.log. torch 2.6 and later load checkpoints with weights_only=True unless told
 # otherwise and mmengine 0.10's loader does not pass the flag, so TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 restores the old

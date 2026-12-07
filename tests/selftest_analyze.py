@@ -1,4 +1,4 @@
-"""Self-test of the analysis driver, the claim table and the blind manifest (WP33).
+"""Self-test of the analysis driver, the claim table and the blind manifest.
 
 1. scripts/analyze.py end to end on tests.synth shards with a small analysis.yaml and cells.yaml in tmp: the outputs
    are written, every endpoint returns a dict with the contract keys, an endpoint that raises is "not_run" with its
@@ -219,7 +219,7 @@ def claims_tests():
     out = ev(all_pass())
     not_write = {k: v["status"] for k, v in out.items() if v["status"] != "write"}
     check("claims: every row of the configuration has a rule", set(claims.RULES) >= {c["id"] for c in rows_cfg})
-    # Phase 0 (2026-11-26) registered gate A on the merged stratum: I7 then takes its 'fast or small objects' wording
+    # Phase 0 registered gate A on the merged stratum: I7 then takes its 'fast or small objects' wording
     want = {"I7": "fallback"} if (reg.get("gate_a") or {}).get("stratum") == "fast_or_small" else {}
     check("claims: everything passing writes every clause (I7 says 'fast or small objects' after a gate A merge)",
           not_write == want and (not want or out["I7"].get("key") == "fast_or_small"), not_write)

@@ -1,9 +1,9 @@
-"""Event-estimated displacement (preregistration section 6, plan E10).
+"""Event-estimated displacement.
 
 d_hat is the change, over the frame age, of the centre of the object's post-NMS detection in the frame-withheld pass:
 d_hat = c_E(t) - c_E(t - k). s_hat is the square root of that detection's area at t and rho_hat = |d_hat| / s_hat.
 
-  linking     withheld detections with a stored score >= 0.3 (the host's ranking score of contract 3.3) are linked
+  linking     withheld detections with a stored score >= 0.3 (the host's ranking score) are linked
               across decision times by the registered association (p11.assoc.associate) run without class gating,
               because H2 predicts that the class of the frame-withheld pass is unreliable; the decision times are
               compacted to consecutive indices, so max_gap counts decision times;
@@ -455,7 +455,7 @@ def _medians(values, groups):
 
 
 def diagnostics(cand, geo, speed_edges, size_edges):
-    """Diagnostics of rho_hat against label geometry (preregistration section 7, secondary).
+    """Diagnostics of rho_hat against label geometry (secondary).
 
     Candidates are joined with the label geometry on (rec, t_idx, obj = row, k). Returns {"link_rate_by_speed":
     {bin: {"n", "linked", "fallback", "rate"}} over label speed (px/ms, edges speed_edges), "no_geometry" (candidates

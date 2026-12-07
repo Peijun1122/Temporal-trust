@@ -15,7 +15,7 @@ The AP is gated only when the shards cover the whole test split at stride 1; on 
 information, and PASS rests on the state checks and the dump match. Weights fine-tuned in this study (a dropout
 sidecar in meta["dropout"]) have no evaluated reference here: their AP is checked by scripts/acceptance.py.
 4. The base passes whose detections the shards store (meta["stored_arms"]) are listed; shards with anchors are checked
-   by scripts/anchor_check.py (the replay of the host post-processing, contract section 3.4).
+   by scripts/anchor_check.py (the replay of the host post-processing).
 """
 import argparse
 import glob

@@ -1,5 +1,4 @@
-"""Closed-loop error model and the reaction-distance endpoint R1 (contract 10.10, WP18; preregistration section 7, R1;
-plan E12).
+"""Closed-loop error model and the reaction-distance endpoint R1.
 
 Bins: total rho over the lag with the edges [0, min_rho] + registration.lambda_bin_edges.<ds> + [inf] (the PE4 bins:
 a bin below min_rho, then the Phase-0 quintiles), classes and lags pooled. Rows: lag arm, k >= 1, of the gate C cell
@@ -12,7 +11,7 @@ scale_lag      lambda_s per bin: slope through the origin of the log-size offset
 error_model    per recording and bin the sums behind every simulation input:
                  lambda(rho)      n_lag, Ssd = sum (par - par_sync) d, Sdd = sum d^2              lambda = -Ssd / Sdd
                  lambda_s         n_og, Sog = sum o g, Sgg = sum g^2                              lambda_s = -Sog / Sgg
-                 frame spread     the residual of WP10 (ep_h1) over the object size, r = (par_lfo + lambda d) / s:
+                 frame spread     the residual of ep_h1 over the object size, r = (par_lfo + lambda d) / s:
                                   n_r, P1 = sum p, P2 = sum p^2, P3 = sum p rho, R1 = sum rho, R2 = sum rho^2 with
                                   p = par_lfo / s, and Na, Nb, Nc = sum a / s^2, b / s^2, c / s^2 for its label-noise
                                   term sigma_j^2 ((1 - lambda)^2 a + 2 lambda (1 - lambda) c + lambda^2 b) / s^2
@@ -23,7 +22,7 @@ error_model    per recording and bin the sums behind every simulation input:
                                   or unlinked and the age-only value says so), with the rule cross-fitted on the cell's
                                   folds exactly as in C1 (p11.gatec.rule_model) and refitted without each recording for
                                   the deletion replicates (n_switch_loo, fold membership fixed)
-                 descriptive      n, Sr, Srr: r = par_lfo + lambda d in pixels at the full-data lambda of the bin (WP10)
+                 descriptive      n, Sr, Srr: r = par_lfo + lambda d in pixels at the full-data lambda of the bin
                plus the added compute time (ctx["latency"]), the frame interval, the recording list and the bootstrap
                count matrix (stats.plan_counts with registration.bootstrap and seed; display only, the jackknife needs
                none). Written through the guard to <ctx["out"]>/error_model_<cell>.json (and error_model_cafr_pku.json
@@ -556,7 +555,7 @@ def _compact(em):
 
 def error_model(ctx, spec):
     """EM (no criterion): writes error_model_<gate C cell>.json and, for spec["check_cells"], error_model_<check
-    name>.json (default cafr_pku) to ctx["out"] through the guard; returns a contract 9.3 style dict with the compact
+    name>.json (default cafr_pku) to ctx["out"] through the guard; returns an endpoint result dict with the compact
     models and the file paths. The gate C cell is the one C1 used (ctx["results"]["C1"]["cell"]) when C1 ran,
     else spec["cell"]. spec["thresholds"] freezes the rule (self-tests only)."""
     level = float(_get(spec, "level", 0.95))
@@ -609,7 +608,7 @@ def _num(x):
 
 
 def sim_endpoint(ctx, spec):
-    """R1 endpoint (contract 9.3) from ctx["closed_loop"] (the closed_loop.json of scripts/closed_loop.py)."""
+    """R1 endpoint from ctx["closed_loop"] (the closed_loop.json of scripts/closed_loop.py)."""
     level = float(_get(spec, "level", 0.95))
     alpha = _num(_get(spec, "alpha", 0.025))
     base = {"id": "R1", "detectors": {}, "naming": {"method": "none", "alpha": alpha, "named": [], "p": {}},

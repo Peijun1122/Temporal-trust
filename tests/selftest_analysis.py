@@ -1,4 +1,4 @@
-"""Self-test of the analysis tables (WP04): attachment of withheld and events-withheld rows (known offsets,
+"""Self-test of the analysis tables: attachment of withheld and events-withheld rows (known offsets,
 mismatches, persistent and step matching, v1 shards), measure_k0, estimator weights and fitted sizes, objects first
 labelled after capture, label geometry with missing objects, and the unchanged statistics on synthetic shards.
 

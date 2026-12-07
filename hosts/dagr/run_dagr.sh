@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts probe_dagr.py with Paper 11's DAGr environment on one GPU and keeps its log in
+# Starts probe_dagr.py with the DAGr environment on one GPU and keeps its log in
 # $P11_ROOT/logs/dagr_<cell>_<time>_<pid>.log.
 #
 # The cell dagr_dsec runs through scripts/p11.sh (arguments of config/cells.yaml), and only after

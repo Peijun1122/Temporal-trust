@@ -1,9 +1,9 @@
-"""Acceptance of the UniTR setup (2026-12-01): mAP and NDS of UniTR's own evaluation on the nuScenes validation set
+"""Acceptance of the UniTR setup: mAP and NDS of UniTR's own evaluation on the nuScenes validation set
 (synchronous inputs) against the values its README publishes for tools/cfgs/nuscenes_models/unitr.yaml.
 
   python acceptance.py --out <acceptance.json> <metrics_summary.json or a folder that holds one>
 
-Passed when both values lie within TOL points of the published ones (as in the BEVFusion acceptance of queue v11).
+Passed when both values lie within TOL points of the published ones (as in the BEVFusion acceptance).
 Standard library only; exit code 0 when passed, 1 otherwise.
 """
 import argparse

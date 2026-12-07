@@ -1,4 +1,4 @@
-"""Self-test of gate C (WP17, p11/gatec.py): class threshold, box threshold, the thresholded rule, C1, C2, sequence.
+"""Self-test of gate C (p11/gatec.py): class threshold, box threshold, the thresholded rule, C1, C2, sequence.
 
 Synthetic shards (schema.ShardWriter, RetinaNet layout and host rule, as the CAFR cells): objects move horizontally on
 separate lanes; the frame-used pass (lag k) puts the box at c - d_k (the old position), the frame-withheld pass keeps a
@@ -14,7 +14,7 @@ decision times, so every candidate links back k frames (no unlinked ground truth
            below 1 loses the class ranking (no shared weight gets both the class and the box).
   tables   PE6 route (i) rows with par_sync = 0 and |par_wh| = 0.143 s and lambda0 = 1, so rho*_pred is about 0.143.
 
-Checks (WP17 specification): 1 class_threshold from synthetic single-fold fits (lowest edge with >= 3 of 4 votes; +inf
+Checks: 1 class_threshold from synthetic single-fold fits (lowest edge with >= 3 of 4 votes; +inf
 without) and end to end on gc_pku; 2 C1 passes with the fitted thresholds and fails with theta_box = 0 (the rule then
 equals the fixed split); 3 c2 with a known gross cut of 25 ms: added 5 ms passes (net about 20 ms), added 20 ms fails;
 4 sequence: PE4 failing skips C1 and C2; no accepted DSEC fine-tune fails C1; 5 py_compile of scripts/latency_bench.py

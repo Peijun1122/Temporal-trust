@@ -1,11 +1,11 @@
-"""Self-test of the label-timing audit P0 (xcal contract sections 10 and 13, version 2, WP-B): xcal/audit.py and
+"""Self-test of the label-timing audit P0: xcal/audit.py and
 xaudit_run.py.
 
 Synthetic event streams: rectangles moving in separate horizontal lanes, whose four edges emit events over time and
 whose interior emits texture events (40 percent), pixel = round(position + uniform jitter) (pixel centres at integer
 coordinates, the convention of the box rule x1 <= x < x2), plus uniform background events; label boxes at the frame
 times are stamped with a planted offset x (the label at t_l shows the object at t_l + x). Checks: window counts equal a
-brute-force count; B+ (default 3 x B since contract version 2; 2 x B on request) and the window edges; the peak
+brute-force count; B+ (default 3 x B; 2 x B on request) and the window edges; the peak
 statuses (ok with an exact parabolic vertex, edge, flat, empty); delta_star within 3 ms of the planted offsets 0, +50,
 -25 (and +17 ms off the grid) with the jackknife interval containing the on-grid truths; edge status for offsets beyond
 the grid; outline-only events (second maximum with the version-1 2x B+, unique peak with 3x); edge-dominated events
@@ -16,7 +16,7 @@ left out, se from the leave-one-out peaks); the decision rule (none, offset, inc
 difference velocity, regular gaps, rho, min side, inside, every N, deterministic hash cap); Python 3.8 syntax and lazy
 h5py in xaudit_run.py; py_compile of both files; the block reader of xaudit_run.py; and a full xaudit_run.py run on
 synthetic PKU and DSEC folders (npz event files, --events-format npz, --no-registration-check, two pool workers,
-one corrupt recording) plus its refusals. The core is loaded by file path (xcal/__init__.py belongs to WP-A); no h5py.
+one corrupt recording) plus its refusals. The core is loaded by file path; no h5py.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_xaudit.py <new empty tmpdir>   (numpy only; no detector, no torch)
 """
@@ -317,7 +317,7 @@ def check_outline_only(A, deltas):
 
 
 def check_edge_dominated(A, deltas):
-    """Why B+ is 3 x B (contract version 2): events only on the edges perpendicular to the motion (left and right
+    """Why B+ is 3 x B: events only on the edges perpendicular to the motion (left and right
     edges of horizontally moving boxes) plus a texture share of 0.1 and background. With 2x, a shift between w/2 and
     w leaves only the trailing edge counted, inside B and B+ alike, so F peaks far from the planted offset; 3x recovers
     it. 8 recordings, pooled curve with the recording jackknife."""

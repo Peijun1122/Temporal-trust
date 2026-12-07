@@ -1,10 +1,10 @@
-"""Self-test of the UniTR host scripts (hosts/unitr; 2026-12-01, queues v18a and v18b), numpy only.
+"""Self-test of the UniTR host scripts (hosts/unitr), numpy only.
 Checks: Python 3.8 grammar, LF line endings and lines of at most 120 characters in hosts/unitr; the one edit of the
 UniTR clone (patch_unitr.py) makes the data sets other than nuScenes optional imports, keeps the template and nuScenes,
 is idempotent, and a package edited this way imports with a broken Argo2 module; the acceptance (acceptance.py) judges
 mAP and NDS against the published values within 1 point and finds metrics_summary.json in UniTR's output folders; the
 OpenPCDet layout of nusc_val_infos.py links samples, sweeps, maps and v1.0-trainval (the links are made on POSIX only);
-the shell scripts parse with bash -n where bash exists. v18b: the variants (make_variants_unitr.py) read arm names,
+the shell scripts parse with bash -n where bash exists. The variants (make_variants_unitr.py) read arm names,
 walk the prev links and compare records within 1e-6; the probe (probe_unitr.py) moves boxes into the keyframe frame,
 gives an arm's info without ground truth and with the arm's fields, keeps ground truth with LiDAR points (NaN velocity
 as 0), seeds per keyframe and arm, and writes shards with the keys and types of the C1 shards.

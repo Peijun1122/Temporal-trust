@@ -1,4 +1,4 @@
-"""Self-test of analysis C2 (xcal/c2.py, xscripts/xc2_run.py; 2026-12-01, queue v18b) on synthetic shards with known
+"""Self-test of analysis C2 (xcal/c2.py, xscripts/xc2_run.py) on synthetic shards with known
 trust (built by tests/selftest_c1.py). Checks: Python 3.8 grammar, LF and lines of at most 120 characters of the C2
 files; block c2_unitr names the seven arms of hosts/unitr/make_variants_unitr.py for unitr with the match, rows and
 strata of c1_v2; the probe's classes are those of xcal/c1.py and the freeze lists both UniTR host scripts; C2-1 to C2-4,

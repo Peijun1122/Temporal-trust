@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paper 11's DAGr environment at $P11_ROOT/envs/dagr: a conda prefix environment with Python 3.10, torch 2.8.0 for
+# The DAGr environment at $P11_ROOT/envs/dagr: a conda prefix environment with Python 3.10, torch 2.8.0 for
 # CUDA 12.8, the four PyG extensions and torch_geometric 2.6.1, and DAGr, YOLOX and dsec-det installed in editable mode
 # from HTTPS clones at the commits DAGr pins (below $P11_ROOT/ext). DAGr's two CUDA extensions (asy_tools,
 # ev_graph_cuda) are compiled with a CUDA 12.8 nvcc. The released checkpoint dagr_s_50.pth goes to

@@ -1,5 +1,5 @@
-"""The one edit Paper 11 makes to the UniTR clone (2026-12-01): pcdet/datasets/__init__.py imports the data sets other
-than nuScenes inside try/except, so that a missing package of a data set Paper 11 never loads (av2 and kornia for
+"""The one edit made to the UniTR clone: pcdet/datasets/__init__.py imports the data sets other
+than nuScenes inside try/except, so that a missing package of a data set this code never loads (av2 and kornia for
 Argo2, say) does not stop ``import pcdet.datasets``. The edit is idempotent and leaves every import of the template and
 of nuScenes untouched.
 

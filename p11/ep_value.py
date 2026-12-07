@@ -1,4 +1,4 @@
-"""Value endpoints on detectors with an in-distribution frame-withheld path (contract 10.10, WP11): PE2 (H2, the
+"""Value endpoints on detectors with an in-distribution frame-withheld path: PE2 (H2, the
 identity value by frame age, named by the registered graph), S1 (the title's identity bound on the three staleness
 cells) and PE8 (H4, the window of ordered thresholds), with descriptive quadrant shares and value curves.
 
@@ -7,10 +7,10 @@ pass minus the frame-used pass (the row's own arm), along the row's own displace
 value of the synchronous frame on the same object. On FAOD's persistent cell the withheld pass keeps the stream's
 recurrent memory, so its values are relative to that memory.
 
-Every interval is the delete-one-recording jackknife of a mean of per-recording sums (contract 9.2); one-sided
+Every interval is the delete-one-recording jackknife of a mean of per-recording sums; one-sided
 criteria use the bound of the two-sided 95% interval. A detector with fewer than registration.min_objects (20) fast
 objects or 3 recordings is "insufficient" and enters naming with p = 1; a cell that did not complete, or a fine-tune
-that failed acceptance, is missing (contract 7.7) and enters with p = 1.
+that failed acceptance, is missing and enters with p = 1.
 """
 import math
 
@@ -103,7 +103,7 @@ def identity_value(ctx, spec):
     and p_k = p_greater(V_id(k), 0). Detectors: CAFR PKU-DAVIS-SOD seeds pooled (completed seeds), the ERA-Det dropout
     fine-tune, the FAOD dropout fine-tune (persistent streams, values relative to the recurrent memory). Fewer than
     registration.min_objects fast-stratum objects: insufficient, p = 1 at every age. Naming: stats.graph_sequence at
-    one-sided alpha (contract 9.2); named = detectors whose k = 1 hypothesis is rejected; wording.up_to_ms = x_common
+    one-sided alpha; named = detectors whose k = 1 hypothesis is rejected; wording.up_to_ms = x_common
     times the frame interval (row I3) and each named detector's own reached age in ms. Secondary per k: V_id(k) /
     V_id(0) on the same rows (log-scale jackknife when both sums are positive) and the share of rows with V_id > 0."""
     reg = ctx["reg"]

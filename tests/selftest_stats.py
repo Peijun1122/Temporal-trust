@@ -1,4 +1,4 @@
-"""Self-test of the statistics package (WP05): jackknife-t, p-values, naming rules, the PE2 graph, pooling,
+"""Self-test of the statistics package: jackknife-t, p-values, naming rules, the PE2 graph, pooling,
 cross-fitting and SIMEX.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_stats.py <tmpdir>   (numpy only; no detector, no torch)

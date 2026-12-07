@@ -1,5 +1,4 @@
-"""Gate B secondary analyses (plan E09 secondary and E07.9; preregistration section 7, "Secondary analyses of the
-per-output rule"). Nothing here changes the PE4 result.
+"""Gate B secondary analyses of the per-output rule. Nothing here changes the PE4 result.
 
   C and S + C    box translation correction: the frame-used box centre moves forward by lambda0 * d_hat, with d_hat of
                  the anchor's linked withheld detection at this age and lambda0 cross-fitted from shift rows
@@ -19,7 +18,7 @@ per-output rule"). Nothing here changes the PE4 result.
   alpha*         box = alpha* box_f + (1 - alpha*) box_w (centres linear, sizes in log space as in the shared policy),
                  alpha* of the bin of the noise-floor-corrected rho_hat from ep_pe6.alpha_star on the training folds;
                  class and objectness from the frame-used pass; unlinked anchors keep the frame-used box.
-  age-only       per_output fitted on age bins only (gateb.age_only). Preregistered reading: an age-only rule within 1.0
+  age-only       per_output fitted on age bins only (gateb.age_only). Registered reading: an age-only rule within 1.0
                  fast-stratum AP75 point of the oracle counts against the displacement claim, and a displacement rule
                  within 1.0 point of the learned selector supports it; neither changes the claim table.
 
@@ -497,7 +496,7 @@ def _brief(jk):
 
 
 def run(ctx, spec):
-    """Secondary gate B analyses per detector (the PE4 detectors and pooling); returns a contract 9.3 style dict
+    """Secondary gate B analyses per detector (the PE4 detectors and pooling); returns an endpoint result dict
     with status "ok" or "not_run". Parts of spec["parts"] (default all of VARIANTS) can be left out."""
     reg = ctx["reg"]
     ks = gateb.spec_ks(spec, (1, 2, 3, 4))

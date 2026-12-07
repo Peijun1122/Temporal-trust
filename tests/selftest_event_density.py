@@ -1,4 +1,4 @@
-"""Self-test of the event density of labelled boxes (WP30): scripts/event_density.py on synthetic event arrays.
+"""Self-test of the event density of labelled boxes: scripts/event_density.py on synthetic event arrays.
 
 Counts and densities equal a brute-force count (fractional corners, boxes over the raster edge); the window
 (t - 50 ms, t] excludes t = lo and includes t = hi; the 640 x 480 label grids are halved onto the 320 x 240 event

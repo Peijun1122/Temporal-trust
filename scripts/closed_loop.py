@@ -1,4 +1,4 @@
-"""Reaction distance in a kinematic simulation driven by the measured errors (R1; plan E12; WP18). CPU and numpy only.
+"""Reaction distance in a kinematic simulation driven by the measured errors (R1). CPU and numpy only.
 
     python scripts/closed_loop.py --model <analysis out>/error_model_cafr_dsecdet_ft.json \
         --control-model <analysis out>/error_model_cafr_pku.json \

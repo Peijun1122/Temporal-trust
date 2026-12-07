@@ -1,4 +1,4 @@
-"""H1, bias and not noise (PE7; contract 10.10, WP10): a stale frame shifts the box centre along the motion direction
+"""H1, bias and not noise (PE7): a stale frame shifts the box centre along the motion direction
 towards the object's earlier position, the shift grows with displacement, and the spread around it stays near the
 synchronous level.
 
@@ -12,7 +12,7 @@ before the jackknife. Per recording and group the module keeps the sums
 
 with s = par - par_sync (the pull is -s), p = par_lfo and q = par_sync_lfo (offsets from the fitted current centre,
 which never uses the label at t), and a, b, c the label-noise weights of the row (plan.fit_weights). Every statistic
-is a function of the totals, so the delete-one-recording jackknife of contract 9.2 applies (one deletion removes the
+is a function of the totals, so the delete-one-recording jackknife applies (one deletion removes the
 recording from every cell pooled into the detector).
 
 Statistics:
@@ -97,7 +97,7 @@ def bin_edges(reg, ds, key="lambda_bin_edges"):
 
 
 def cell_missing_reason(ctx, cell, value=False):
-    """None when the cell can be used, else why it counts as missing (contract 7.7): a cell whose run did not complete
+    """None when the cell can be used, else why it counts as missing: a cell whose run did not complete
     is missing for every endpoint; with value=True (PE2, PE4, PE6, PE8, gate C) a cell that failed acceptance is
     missing as well."""
     comp = _get(ctx, "completed")
@@ -216,7 +216,7 @@ def n_objects(tab):
 
 
 def missing_entry(info, why="missing"):
-    """Detector entry of the endpoint result (contract 9.3) for a missing detector: p = 1, no pass."""
+    """Detector entry of the endpoint result for a missing detector: p = 1, no pass."""
     return dict(status="missing", est=_NAN, lo=_NAN, hi=_NAN, level=_NAN, se=_NAN, df=0, p=1.0, pass_=False,
                 n_objects=0, n_recordings=0, cells=list(info.get("cells") or []),
                 detail=dict(missing=info.get("missing"), why=why))
@@ -377,7 +377,7 @@ def bias_noise(tab, reg, ds, sigma_px, arm="lag", level=0.95):
 def bias_share(tab, reg, ds, sigma_px, arm="lag", level=0.95):
     """Bias share BF = 1 - dV / C with its delete-one-recording jackknife interval (est, lo, hi, se, df, level,
     status) plus n_objects, n_rows, n_recordings and pass = lo >= registration.bias_share_min (0.8). Used by PE5 level
-    1 (WP14) and by report._measures and report.controls_cell (WP16)."""
+    1 and by report._measures and report.controls_cell."""
     c = _compute(tab, reg, ds, sigma_px, arm, level)
     thr = float(_get(reg, "bias_share_min", 0.8))
     base = dict(n_objects=c["n_objects"], n_rows=c["n_rows"], n_recordings=c["n_recordings"], arm=c["arm"],
@@ -414,7 +414,7 @@ def _naming(pvals, alpha, method="holm"):
 
 
 def run(ctx, spec):
-    """PE7 endpoint (contract 9.3). spec: the analysis.yaml entry (detectors with cells, ks, extra, pool, fallback;
+    """PE7 endpoint. spec: the analysis.yaml entry (detectors with cells, ks, extra, pool, fallback;
     control_cells per detector and '<det>_fallback'; alpha; level). Parts: "a" (both slopes) and "b" (spread) per
     detector with their own Holm naming, so claim rows can use (a) alone (T1, A2, I4, I5); the detector's p is the
     largest of its three one-sided p-values. pass = at least one detector named; pass_all = every registered detector

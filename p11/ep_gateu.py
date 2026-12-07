@@ -61,7 +61,7 @@ def _ctx_get(ctx, key, default=None):
 
 
 def _missing(ctx, cell, value=False):
-    """Reason why a cell is missing (contract 7.7) or ''. PE5 keeps fine-tunes that failed acceptance (value=False)."""
+    """Reason why a cell is missing or ''. PE5 keeps fine-tunes that failed acceptance (value=False)."""
     comp = _ctx_get(ctx, "completed", {}) or {}
     if cell in comp and not comp[cell]:
         return "not completed"
@@ -102,7 +102,7 @@ def _rows(tab, arm, min_rho, ks=None):
 
 
 def _default_ks(tab, reg, ds=None):
-    """Every lag of the table's lag rows; k = 1 dropped when registration.k1_excluded.<ds> (E16 (6))."""
+    """Every lag of the table's lag rows; k = 1 dropped when registration.k1_excluded.<ds>."""
     a = np.asarray(tab["arm"]).astype(np.int64)
     k = np.asarray(tab["k"]).astype(np.int64)
     ks = sorted(set(int(x) for x in k[(a == ARMS["lag"]) & (k >= 1)].tolist()))
@@ -383,7 +383,7 @@ def _pool_ratios(entries, level):
 
 
 def _bias_share(tab, reg, ds):
-    """ep_h1.bias_share (WP10) with the dataset's sigma_j; None when the module is not available."""
+    """ep_h1.bias_share with the dataset's sigma_j; None when the module is not available."""
     try:
         h1 = importlib.import_module(".ep_h1", __package__)
     except ImportError:
@@ -395,7 +395,7 @@ def _bias_share(tab, reg, ds):
 
 # --------------------------------------------------------------------------------------------- endpoint
 def run(ctx, spec):
-    """PE5 endpoint (contract 9.3 with "combinations" in place of "detectors"); parts["S5"] holds S5."""
+    """PE5 endpoint (with "combinations" in place of "detectors"); parts["S5"] holds S5."""
     reg = ctx["reg"]
     cfg = _ctx_get(ctx, "cfg", {}) or {}
     combos_cfg = cfg.get("combinations", {}) if hasattr(cfg, "get") else {}

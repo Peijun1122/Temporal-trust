@@ -76,7 +76,7 @@ def _ctx_get(ctx, key, default=None):
 
 
 def _missing(ctx, cell, value=True):
-    """Reason why a cell is missing (contract 7.7), or '' when it can be used. value=True: a fine-tune that failed
+    """Reason why a cell is missing, or '' when it can be used. value=True: a fine-tune that failed
     acceptance counts as missing (value endpoints)."""
     comp = _ctx_get(ctx, "completed", {}) or {}
     if cell in comp and not comp[cell]:
@@ -362,7 +362,7 @@ def curves(tab, edges, lam0_of_rec, route, min_rho=0.10):
 
     Returns {"route", "edges", "x", "n", "y_obs", "y_pred", "fit_obs", "fit_pred", "rho_obs", "flag_obs",
     "rho_pred", "flag_pred", "ratio", "n_objects", "n_recordings"}; per-bin lists have len(edges) + 1 entries (nan
-    for empty bins). WP17 uses rho_pred of route (i) as the box threshold."""
+    for empty bins). Gate C uses rho_pred of route (i) as the box threshold."""
     r = _route(route)
     look = _lam_lookup(lam0_of_rec)
     m = value_rows(tab, r, min_rho)
@@ -541,7 +541,7 @@ def _reg_vals(reg, crit):
 
 # --------------------------------------------------------------------------------------------- endpoint
 def run(ctx, spec):
-    """PE6 endpoint (contract 9.3): detectors cafr = cafr_pku_s0 and era = era_pku_ft, intersection-union per route;
+    """PE6 endpoint: detectors cafr = cafr_pku_s0 and era = era_pku_ft, intersection-union per route;
     seeds 1 and 2 descriptive; rho_loc_lower for S3 in secondary (computed in every case)."""
     reg = ctx["reg"]
     crit = dict(spec.get("criteria") or {})
@@ -677,10 +677,10 @@ def rho_loc_lower(ctx, spec):
 
 # --------------------------------------------------------------------------------------------- display and precision
 def alpha_star(tab, edges, lam0_of_rec, frame_shift="full", min_rho=0.10):
-    """Ideal weight of the stale frame per PE6 bin (display beside lambda(rho), E19), in size units.
+    """Ideal weight of the stale frame per PE6 bin (display beside lambda(rho)), in size units.
 
     e_E = par_wh / s (frame withheld), e_F = par_ew / s - rho (frame path seeing the object at its earlier position;
-    frame_shift="lambda0" uses par_ew / s - lambda0 rho, the WP13 text). alpha* = (E[e_E^2] - E[e_E e_F]) /
+    frame_shift="lambda0" uses par_ew / s - lambda0 rho). alpha* = (E[e_E^2] - E[e_E e_F]) /
     (E[e_E^2] + E[e_F^2] - 2 E[e_E e_F]) clipped to [0, 1]. With the full shift, the predicted threshold is the rho
     at which lambda0 = 2 alpha*(rho). Beside it: lambda(rho) = -sum (par - par_sync) d / sum d^2 of the bin's lag rows
     and the mean cross-fitted lambda0 of the bin's rows."""
@@ -718,7 +718,7 @@ def alpha_star(tab, edges, lam0_of_rec, frame_shift="full", min_rho=0.10):
 
 
 def projected_se(tab, edges, fold_recs, n_total, B=2000, seed=20261124, max_rel_shift=0.2, min_rho=0.10):
-    """Blind precision rule (WP31): bootstrap standard error of log(rho*_obs / rho*_pred), route (ii), on the given
+    """Blind precision rule: bootstrap standard error of log(rho*_obs / rho*_pred), route (ii), on the given
     fold's recordings (lambda0 cross-fitted over folds of those recordings), times sqrt(n_fold / n_total). Returns
     the standard error only (float, nan with fewer than 10 usable replicates); no ratio leaves this function."""
     recs = sorted(set(str(r) for r in fold_recs))

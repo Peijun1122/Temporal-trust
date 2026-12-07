@@ -1,4 +1,4 @@
-"""Self-test of Phase 0 (WP29): scripts/phase0_counts.py on synthetic count-only and sync-only shards (tests.synth).
+"""Self-test of Phase 0: scripts/phase0_counts.py on synthetic count-only and sync-only shards (tests.synth).
 
 The script runs end to end and writes registration_proposals with the keys of contract 7.1; a sync shard with a lag
 row stops it; the quintile and decile edges equal numpy quantiles; the H4 merge leaves >= 200 objects and >= 5

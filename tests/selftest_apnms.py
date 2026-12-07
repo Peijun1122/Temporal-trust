@@ -1,4 +1,4 @@
-"""Self-test of AP tables and NMS replay (WP06): weighted AP equals replication, table AP equals coco_ap, stratum AP
+"""Self-test of AP tables and NMS replay: weighted AP equals replication, table AP equals coco_ap, stratum AP
 equals the Phase-0 version, numpy NMS equals torchvision's rule, host thresholds at their edges, anchor replay.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_apnms.py <tmpdir>   (numpy only; no detector, no torch)
@@ -500,7 +500,7 @@ def test_replay(tmp):
     check("replay of one pass returns the stored detections and anchor flat indices",
           len(one["box"]) == int(m.sum()) and np.allclose(np.sort(one["score"]), np.sort(y[0]["det_score"][m]))
           and len(one["flat"]) == len(one["box"]))
-    # tests.synth shards with anchors (WP03)
+    # tests.synth shards with anchors
     try:
         from tests import synth
         sy = synth.synth_cell("synth_anc", 2, 7, with_dets=True, with_anchors=True, T=30)

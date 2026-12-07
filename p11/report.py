@@ -1,11 +1,11 @@
-"""Per-cell summaries and the gate A, H6 and descriptive analyses of the measured tables (contract 10.11, WP16): gate
+"""Per-cell summaries and the gate A, H6 and descriptive analyses of the measured tables: gate
 A (PE1, residual bias after temporal alignment), paired contrasts between cells (H6), the DSEC protocol analysis
 (costs relative to the 50 ms frame the ERA-Det DSEC weights were trained with), the recalibration analysis by frame
 age, the controls, strata, recording conditions, the router weight by displacement, robustness outputs, objects first
 labelled after capture, SIMEX sensitivities and the FAOD Time Shift cost split.
 
 Confirmatory numbers (gate A, the H6 contrast) and the new descriptive outputs use delete-one-recording jackknife-t
-intervals of statistics of per-recording sums (contract 9.2, ``mean_jk``). Display numbers of the older per-cell
+intervals of statistics of per-recording sums (``mean_jk``). Display numbers of the older per-cell
 summaries keep the recording bootstrap of a resampling plan (``mean_boot``, ``_boot``), whose replicates weight the
 per-recording sums by how often each recording was drawn (p11.stats.sum_bootstrap). The bias share is the one of PE7
 (``ep_h1.bias_share``).
@@ -58,7 +58,7 @@ def _density_of(tab, density):
 
 
 def strata(tab, reg, ds=None, density=None):
-    """Row masks of the strata (section 5 of the preregistration): all, fast (rho per interval >= the registered
+    """Row masks of the strata: all, fast (rho per interval >= the registered
     threshold), slow, small (sqrt(w h) below the small-object threshold), moving (total rho >= min_rho),
     fast_or_small (the gate A fallback), pedestrian (class registration.pedestrian_class.<ds>), accel (accelerating or
     turning: constant-velocity residual > accel_k_sigma * sigma_j; false when the residual is nan or sigma_j is not
@@ -125,7 +125,7 @@ def _jk(rec, level, stat, log=False, **values):
 
 def mean_jk(tab, x, level=0.95):
     """Jackknife-t interval of the mean of a row value over recordings (non-finite values left out): the statistic is
-    sum x / n from per-recording sums (contract 9.2). Adds n (finite rows) and n_recordings."""
+    sum x / n from per-recording sums. Adds n (finite rows) and n_recordings."""
     x = np.asarray(x, dtype=float).reshape(-1)
     fin = np.isfinite(x)
     rec = np.asarray(tab["rec"]).astype(str)
@@ -571,7 +571,7 @@ def faod_ts_split(tab_align, tab_ts):
 def conditions(tab, reg, ds=None, level=0.95):
     """lambda (moving lag rows) and lambda_shift (moving shift rows, sum s shift_par / sum shift_par^2) per recording
     condition (analysis.condition_of: normal, low light, motion blur), with jackknife intervals over the recordings of
-    that condition (E19, descriptive)."""
+    that condition (descriptive)."""
     out = {}
     rec = np.asarray(tab["rec"]).astype(str)
     cond = np.asarray([A.condition_of(r) for r in rec])
@@ -594,7 +594,7 @@ def conditions(tab, reg, ds=None, level=0.95):
 def router_by_rho(tab, reg, ds=None, level=0.95):
     """ERA-Det: mean gR - gR_sync (router frame weight under the stale frame minus under the synchronous frame) of
     moving lag rows per lag and per bin of total rho (registration.lambda_bin_edges.<ds>), with jackknife intervals
-    (E19, descriptive). Empty when the cell has no finite router weight."""
+    (descriptive). Empty when the cell has no finite router weight."""
     lag = A.select(tab, A.arm_mask(tab, "lag") & (tab["rho"] >= reg["min_rho"]))
     g = np.asarray(lag["gR"], float) - np.asarray(lag["gR_sync"], float)
     fin = np.isfinite(g)
@@ -615,7 +615,7 @@ def router_by_rho(tab, reg, ds=None, level=0.95):
 
 
 def robustness(tab, reg, ds=None, level=0.95):
-    """Post-registration secondary outputs per lag (moving lag rows, E17): increase in 1 - IoU (iou_sync - iou), in
+    """Post-registration secondary outputs per lag (moving lag rows): increase in 1 - IoU (iou_sync - iou), in
     centre squared error (cse - cse_sync), mean dlogw and dlogh, and the cost par^2 - par_sync^2 plain and with 1%
     winsorizing (clipped at its 1st and 99th percentiles over the rows of that lag), all with jackknife intervals."""
     lag = A.select(tab, A.arm_mask(tab, "lag") & (tab["rho"] >= reg["min_rho"]))
@@ -639,7 +639,7 @@ def robustness(tab, reg, ds=None, level=0.95):
 
 
 def new_objects(tab_new, reg, ds=None, level=0.95):
-    """Objects first labelled after the capture of the stale frame (analysis.measure_new_objects, E17): per lag the
+    """Objects first labelled after the capture of the stale frame (analysis.measure_new_objects): per lag the
     identity cost ce_lag - ce_sync and the presence cost pres_sync - pres_lag with jackknife intervals."""
     out = {}
     if tab_new is None or not len(tab_new["k"]):
@@ -656,7 +656,7 @@ def new_objects(tab_new, reg, ds=None, level=0.95):
 
 # ----------------------------------------------------------------------------------------------- SIMEX
 def simex_multi(groups, sigma_px, statistics, zetas=None, reps=None, seed=None, measure_kw=None):
-    """SIMEX (E16 (5)) of several statistics in one pass over the pseudo-data sets. groups: {cell: [shards]} (cells
+    """SIMEX of several statistics in one pass over the pseudo-data sets. groups: {cell: [shards]} (cells
     of one detector or of a paired contrast); statistics: {name: fn({cell: concatenated measured table}) -> float}.
     Each pseudo-data set adds jitter of variance zeta sigma^2 per axis to the labels; the draw is made once per
     recording (canonical name) and shared by every shard of that recording whose labels have the same shape, because
@@ -736,7 +736,7 @@ def _lambda_point(t, reg):
 
 
 def simex_secondary(ctx, cell, spec):
-    """SIMEX sensitivities of one cell (secondary, E16 (5)) with sigma_j of its dataset: spec.what lists any of
+    """SIMEX sensitivities of one cell (secondary) with sigma_j of its dataset: spec.what lists any of
     "lambda" (pooled lag fraction of moving lag rows), "lambda_rho" (per lag and total-rho bin), "latency" (the
     gate A statistic of the cell) and "h6" (the difference of spec.contrast, both cells re-measured with shared
     label jitter). reps (default 20) and zetas follow simex.simex. Needs ctx["paths"] and ctx["load"]."""
@@ -795,7 +795,7 @@ def _ci(d, fmt="{:.3f}"):
 def to_markdown(summary):
     """Markdown summary: per cell the gate A, kappa (display), protocol and robustness lines; the contrasts; one line
     per endpoint (summary["endpoints"]: id, status, pass, named). Claim rows are rendered by claims.to_markdown."""
-    lines = ["# Paper 11 probe summary", ""]
+    lines = ["# Probe summary", ""]
     for cell, s in summary.get("cells", {}).items():
         lines.append(f"## {cell}")
         lines.append(f"rows {s.get('rows')}, skipped {s.get('skipped')}, tracks {s.get('track_source')}, "

@@ -1,4 +1,4 @@
-"""Self-test of p11.ep_h1 (WP10, PE7: bias and not noise).
+"""Self-test of p11.ep_h1 (PE7: bias and not noise).
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_ep_h1.py <tmpdir>   (numpy only; no detector, no torch)
 

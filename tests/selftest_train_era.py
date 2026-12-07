@@ -1,4 +1,4 @@
-"""Self-test of the ERA-Det dropout fine-tune wrapper (WP23) without torch or ERA-Flex.
+"""Self-test of the ERA-Det dropout fine-tune wrapper without torch or ERA-Flex.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_train_era.py <tmpdir>
 

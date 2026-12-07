@@ -1,9 +1,9 @@
-"""Self-test of p11.ep_pe6 (WP13): observed and predicted localization thresholds, isotonic fit, bootstrap ratio
+"""Self-test of p11.ep_pe6: observed and predicted localization thresholds, isotonic fit, bootstrap ratio
 interval, rho_loc_lower, alpha-star panel and the blind precision helper (numpy only; no detector, no torch).
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_ep_pe6.py <tmpdir>
 
-Synthetic model (size units, along-track, E08 code task): per object an error component common to both paths z_c,
+Synthetic model (size units, along-track): per object an error component common to both paths z_c,
 path errors eps_E (events) and eps_R (frame), path biases bE and bR, label jitter j in pixels at t (the reference of all
 errors), two object sizes. Frame withheld e_w = (z_c + eps_E + bE) s - j, events withheld e_r = (z_c + eps_R + bR) s - j,
 synchronous e_s = (1 - lam0) e_w + lam0 e_r, so the synchronous box is shifted forward by b = (1 - lam0) bE + lam0 bR.
@@ -13,10 +13,8 @@ the synchronous frame by -d and the box follows by lam0.
 import contextlib
 import io
 import itertools
-import json
 import math
 import os
-import subprocess
 import sys
 
 import numpy as np
@@ -333,25 +331,6 @@ def main(tmp):
     two_at = float(np.interp(rp, xs[okx], two[okx]))
     check("b = 0: 2 alpha* equals lambda0 at the predicted threshold", abs(two_at - lam_bar) < 0.06,
           "2 alpha* {:.3f} (interpolated at rho_pred {:.3f}), lambda0 {:.3f}".format(two_at, rp, lam_bar))
-
-    # scripts/make_figures.py writes the CSV through the guard (PNG skipped in the test)
-    summ = {"endpoints": {"PE6": json.loads(json.dumps(res, default=lambda o: float(o) if isinstance(o, np.floating)
-                                                      else (o.tolist() if isinstance(o, np.ndarray) else str(o))))}}
-    sp = os.path.join(tmp, "summary.json")
-    with open(sp, "w", encoding="utf-8") as fh:
-        json.dump(summ, fh)
-    out_dir = os.path.join(tmp, "figs")
-    env = dict(os.environ, P11_LOCAL_TEST="1")
-    pr = subprocess.run([sys.executable, os.path.join(CODE, "scripts", "make_figures.py"), "--summary", sp, "--out",
-                         out_dir, "--no-png"], cwd=CODE, env=env, capture_output=True, text=True)
-    csv_path = os.path.join(out_dir, "alpha_star_panel.csv")
-    ok = pr.returncode == 0 and os.path.exists(csv_path)
-    lines = open(csv_path, encoding="utf-8").read().strip().splitlines() if ok else []
-    check("make_figures writes alpha_star_panel.csv", ok and lines[0] == "bin,rho,lambda,alpha_star,detector"
-          and len(lines) == 1 + 2 * (len(edges) + 1), (pr.stderr or "")[-300:] + " {} lines".format(len(lines)))
-    pr2 = subprocess.run([sys.executable, os.path.join(CODE, "scripts", "make_figures.py"), "--summary", sp, "--out",
-                          out_dir, "--no-png"], cwd=CODE, env=env, capture_output=True, text=True)
-    check("make_figures never overwrites an existing panel", pr2.returncode != 0)
 
     if FAILS:
         print("SELFTEST ep_pe6 FAILED: " + ", ".join(FAILS))

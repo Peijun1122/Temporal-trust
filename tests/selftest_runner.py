@@ -1,4 +1,4 @@
-"""Self-test of the runner (WP28): scripts/p11.py imported with a configuration folder in tmp (P11_CONFIG_DIR), the
+"""Self-test of the runner: scripts/p11.py imported with a configuration folder in tmp (P11_CONFIG_DIR), the
 real cells.yaml, analysis.yaml and training.yaml with every path moved below tmp. No process is started: run_jobs and
 run_cmd are replaced by recorders.
 

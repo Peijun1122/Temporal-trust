@@ -1,6 +1,6 @@
 """Acceptance of a fine-tuned cell against its reference weights, and of the blind DAGr cell against its published mAP.
 
-Comparison mode (ERA-Det and FAOD dropout fine-tunes, the CAFR DSEC-Det fine-tune; preregistration section 4):
+Comparison mode (ERA-Det and FAOD dropout fine-tunes, the CAFR DSEC-Det fine-tune):
   python scripts/acceptance.py --cell era_pku_ft --accept-root $P11_ROOT/accept --ref-root $P11_ROOT/phase0/sync \
       --ref-cell era_pku_s0 --metric mAP --max-drop 1.0 [--out FILE]
   Reads the sync-only shards with detections of the fine-tuned weights (<accept-root>/<cell>/) and of the reference

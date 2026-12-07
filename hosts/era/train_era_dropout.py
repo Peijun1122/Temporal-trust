@@ -1,4 +1,4 @@
-"""ERA-Det dropout fine-tune (Paper 11, E03): ERA-Det fine-tuned from its released PKU-DAVIS-SOD seed-0 weights with
+"""ERA-Det dropout fine-tune: ERA-Det fine-tuned from its released PKU-DAVIS-SOD seed-0 weights with
 frame and event dropout, by ERA-Flex's own training code imported read-only.
 
   python hosts/era/train_era_dropout.py --entry era_pku_ft --seed S [--max-steps N] [--gpu 0] [--export-only]
@@ -14,7 +14,7 @@ overrides, training.max_steps, seed, hardware.gpus and output_dir=$P11_ROOT/<run
 train.main follow (seed_everything, TF32, sharing strategy, dynamically_modify_inference_config, a full resolution of
 the configuration), with train.Module replaced by DropoutModule before train.build. No ERA-Flex file is edited.
 
-Dropout (contract section 5): for every training sample and time step p11.probecommon.dropout_plan(seed, global step,
+Dropout: for every training sample and time step p11.probecommon.dropout_plan(seed, global step,
 time index, batch) draws u ~ U(0, 1); u < p_frame gives the blank frame (ERA_BLANK_BGR, the BGR fill that normalizes
 to zero; the image tensor of that time index becomes float32, uint8 values convert exactly), p_frame <= u < p_frame +
 p_events zeroes both event tensors of the row, and no row loses both inputs at one step. The recipe keeps its own
@@ -49,7 +49,7 @@ ANALYSIS_YAML = os.path.join(P11_CODE, "config", "analysis.yaml")
 RECORD = "p11_train.json"
 LOG_EVERY = 50
 DSEC_NOT_WRITTEN = (
-    "era_dsec_hr_ft is not implemented in this round (brief decision 13, contract open question 13). It is trained "
+    "era_dsec_hr_ft is not implemented in this round. It is trained "
     "only if the CAFR DSEC-Det fine-tune fails acceptance. Its 0 to 150 ms stale-frame schedule (lag 0 with "
     "probability 0.5, else 1 to 3 frames, per window) needs a subclass of ERA-Flex's DSEC dataset "
     "(data/dsec_utils/dsec_data.py) that returns the frame of index (window start - L); ERA-Flex's DSEC loader has "
@@ -178,7 +178,7 @@ def same_design(old, new):
 
 
 def sidecar_fields(record, steps, exported_from, ckpt_sha256):
-    """The dropout sidecar of an exported checkpoint (contract section 5) from the run record."""
+    """The dropout sidecar of an exported checkpoint from the run record."""
     return {
         "schema": probecommon.DROPOUT_SCHEMA, "host": "era", "dataset": record["dataset"],
         "p_frame": float(record["p_frame"]), "p_events": float(record["p_events"]), "exclusive": True,
@@ -262,7 +262,7 @@ def make_dropout_module(base, seed, p_frame, p_events, fill=probecommon.ERA_BLAN
     from modules.utils.detection import merge_mixed_batches
 
     class DropoutModule(base):
-        """ERA-Flex's Module with frame and event dropout per sample and time step (contract section 5)."""
+        """ERA-Flex's Module with frame and event dropout per sample and time step."""
 
         def training_step(self, batch, batch_idx):
             merged = merge_mixed_batches(batch)
@@ -387,7 +387,7 @@ def main(argv=None):
     if not a.export_only:
         if not registration_frozen():
             raise SystemExit("[!] registration.frozen is false in config/analysis.yaml: training starts only after "
-                             "the OSF registration is frozen")
+                             "the registration is frozen")
         train(a, entry, int(a.seed), steps, run_dir, dst)
     export(run_dir, dst, steps)
     return 0

@@ -6,7 +6,7 @@ python scripts/pilot_check.py --dumps $P11_ROOT/dumps --cell era_pku_s0 --recs r
 
 The delete-one-recording jackknife SE of log kappa on the pilot recordings (p11.ep_gateu.kappa_cell, the PE5
 definition: moving objects common to the lag and shift arms, lags pooled, k = 1 left out when registered as excluded)
-is projected to all recordings by sqrt(n_pilot / n_total). Above --se-max (preregistration: 0.07) gate U is capped at
+is projected to all recordings by sqrt(n_pilot / n_total). Above --se-max (registered: 0.07) gate U is capped at
 level 2 (registration.gate_u.level_cap = 2, written once after the pilot); a projection that cannot be computed is
 treated the same way. No probe stops: the exit code is 0 whenever pilot.json is written (1 on an input error). The run
 time per decision time is projected to the full cell as well.

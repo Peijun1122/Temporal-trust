@@ -1,4 +1,4 @@
-"""Self-test of the acceptance checks (WP27): scripts/acceptance.py on synthetic sync-only shards.
+"""Self-test of the acceptance checks: scripts/acceptance.py on synthetic sync-only shards.
 
 Identical detections pass with a difference of 0; boxes shifted by half their width fail; a recording missing from one
 run leaves the common recordings; the reference-value mode passes and fails around its tolerance; report only gives

@@ -53,7 +53,7 @@ DEFAULTS = dict(
     arms=("sync", "lag", "shift", "shift_rand"), ks=(1, 2, 3, 4), control_ks=(2,), mode="step",
     lam=0.4, lam_shift=None, noise_px=0.3, scatter_px=0.0, jump_frac=0.0, sigma_e=2.0, bias_wh=0.0, sigma_r=1.0,
     p_true=None, with_dets=False, with_anchors=False, seed_offset=0,
-    # extensions beyond the WP03 table (defaults keep the table's behaviour)
+    # extensions beyond the base table (defaults keep the table's behaviour)
     objness=None,          # {arm: objectness}, "default" for the rest
     fp_per_frame=1,        # false positives per decision time in every base pass (with_dets, with_anchors)
     birth_frac=0.0,        # share of objects first labelled at a later frame (first labelled after capture)

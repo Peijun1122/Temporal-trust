@@ -1,4 +1,4 @@
-"""Self-test of the DAGr probe (WP22) without torch, DAGr or DSEC data.
+"""Self-test of the DAGr probe without torch, DAGr or DSEC data.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_probe_dagr.py <tmpdir>
 

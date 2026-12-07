@@ -1,8 +1,7 @@
-"""SHA-256 manifests of the analysis code (contract section 8; preregistration section 4, "DAGr hash addendum", and
-section 10, the addendum before the first phase-2 probe).
+"""SHA-256 manifests of the analysis code: the DAGr hash addendum and the addendum before the first phase-2 probe.
 
   what "dagr"    every file under p11/, scripts/ and hosts/dagr/ (no __pycache__ folder, no .pyc file) plus
-                 config/cells.yaml and config/analysis.yaml; posted as an OSF addendum before the blind DAGr probe,
+                 config/cells.yaml and config/analysis.yaml; recorded as an addendum before the blind DAGr probe,
                  checked by scripts/p11.py before that probe and by scripts/analyze.py before the cell is read
   what "phase2"  p11/gateb.py, p11/motion.py, p11/crossfit.py; posted before the first phase-2 probe
 

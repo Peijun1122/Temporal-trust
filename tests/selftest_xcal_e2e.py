@@ -1,5 +1,5 @@
-"""End-to-end self-test of the xcal pilot chain (xcal contract 2026-11-27, version 3, sections 3-8 and 13; criteria
-version 2; review of WP-A and WP-G): synthetic dumps -> xscripts/xcal_run.py -> xcal.json -> xcal.gates.evaluate,
+"""End-to-end self-test of the xcal pilot chain (criteria version 2):
+synthetic dumps -> xscripts/xcal_run.py -> xcal.json -> xcal.gates.evaluate,
 then the script layer (xscripts/xfreeze.py, xscripts/xgates_run.py).
 
 Cells (tests/xcal_synth.py, 5 recordings each, PKU-like 40 ms frames, lags 1-4, label = true centre):
@@ -15,9 +15,9 @@ Geometry: square boxes moving in every direction, per-frame rho 0.21-0.25 (label
 panel of the internal delay (3.5); the motion-gated partners of contract 3.2 version 2 keep them.
 Checks:
   1. xcal_run.py (temporary explore config, --workers 2, --no-registration-check under P11_LOCAL_TEST=1) exits 0 and
-     writes strict JSON (schema xcal.v2) with the section 5 keys of every cell.
-  2. The numbers gates.py reads match the planted truths (lambda_hat_sub and lambda_lab_det on the rows of contract
-     3.4 B near 0.45 and 0.03, mu_hat near 0 and 80 ms, fix2 lead_det near lam mu T = 36 ms, fix0 lead_det near 0, R
+     writes strict JSON (schema xcal.v2) with the keys of every cell.
+  2. The numbers gates.py reads match the planted truths (lambda_hat_sub and lambda_lab_det on the label-free fast rows
+     near 0.45 and 0.03, mu_hat near 0 and 80 ms, fix2 lead_det near lam mu T = 36 ms, fix0 lead_det near 0, R
      and rms_reduction of the primaries high); the version-1 readout statistics are reported too.
   3. gates.evaluate(xcal.json, synthetic xaudit 'none', frozen criteria) gives GO with every check passed.
   4. The worker results recomputed in this process (no pool) give the same correction as the pooled run.
@@ -25,7 +25,7 @@ Checks:
      INCONCLUSIVE. Reversing fix2's causal speed vA also fails G2. Zero models for fix0 and fix2: NO_GO (correction).
   6. xfreeze.py and xgates_run.py, run from a temporary copy of the gate code with a temporary P11_ROOT, write
      GATES.json with verdict GO for the same xcal.json (integrity warnings: computed without a registration).
-  7. High-trust scenario (contract version 3; tests/xcal_synth.py HIGH_TRUST: lam 0.95, per-frame rho 0.22-0.5, the
+  7. High-trust scenario (tests/xcal_synth.py HIGH_TRUST: lam 0.95, per-frame rho 0.22-0.5, the
      probes' readout truncated at 0.3 object sizes; controls lam 0.03): xcal_run.py and gates.evaluate give GO under
      criteria version 2 (lambda_hat_sub and lambda_lab_det near 0.95, lead_det of fix2 near 76 ms), while the readout
      lambda_lab and sync lag are truncated, and the same xcal.json with the version-1 gate inputs (lambda_hat iv fast
@@ -209,7 +209,7 @@ def main(tmp):
             if not all(abs(x - lam) <= 0.1 * lam + 0.003 for x in (lh, ll, hs, ld)):
                 bad.append("{} {} lambda_hat {:.4f} readout lambda_lab {:.4f} lambda_hat_sub {:.4f} lambda_lab_det "
                            "{:.4f} (planted {})".format(cell, k, lh, ll, hs, ld, lam))
-    check("2 lambda_hat_sub and lambda_lab_det (rows of contract 3.4 B), lambda_hat (iv, fast) and the readout "
+    check("2 lambda_hat_sub and lambda_lab_det (label-free fast rows), lambda_hat (iv, fast) and the readout "
           "lambda_lab (no truncation in this scenario) near the planted lam at k = 1, 2", not bad, "; ".join(bad))
     m0 = cells[roles["fix0"]]["internal_delay"]["mu_hat_ms"]
     m2 = cells[roles["fix2"]]["internal_delay"]["mu_hat_ms"]

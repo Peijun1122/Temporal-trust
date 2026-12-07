@@ -1,4 +1,4 @@
-"""SIMEX correction for label jitter (E16 (5), secondary analyses).
+"""SIMEX correction for label jitter (secondary analyses).
 
 Label jitter of variance sigma_j^2 per axis already sits in every label. SIMEX adds more jitter, zeta sigma_j^2 for
 zeta in (0.5, 1.0, 1.5, 2.0), recomputes the statistic on each pseudo-data set (at least 20 replicates per zeta),

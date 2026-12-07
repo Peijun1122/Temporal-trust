@@ -1,8 +1,8 @@
-"""Self-test of p11.ep_h3 (WP12, PE3: displacement and not age).
+"""Self-test of p11.ep_h3 (PE3: displacement and not age).
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_ep_h3.py <tmpdir>   (numpy only; no detector, no torch)
 
-Measured tables (contract 4.2 columns) are built directly: lag rows with par_sync = e0 and
+Measured tables are built directly: lag rows with par_sync = e0 and
 par = e0 - lambda(k, s, rho) d + e, d = rho s.
 """
 import os

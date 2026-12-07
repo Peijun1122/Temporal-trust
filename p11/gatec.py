@@ -1,10 +1,8 @@
 """Gate C: C1 (transfer of the per-output rule to the DSEC dataset) and C2 (lag cut net of compute time).
 
-Contract 10.10 (WP17); preregistration section 7, C1 and C2; plan E11 and its supplement.
-
 C1. Cell: the CAFR DSEC-Det fine-tune (cafr_dsecdet_ft) on the 13 DSEC-Det test recordings, ages of one to three
 intervals pooled; when it failed acceptance or is missing, the ERA-Det DSEC dropout fine-tune (era_dsec_hr_ft) if that
-passed its own acceptance; with neither, C1 is "ok" with pass False (contract 7.7). Policies act per anchor on the
+passed its own acceptance; with neither, C1 is "ok" with pass False. Policies act per anchor on the
 stored frame-used and frame-withheld passes (p11.gateb policy images) and are followed by the host's own threshold and
 NMS. The thresholded per-output rule:
 
@@ -24,13 +22,13 @@ theta_box (box_threshold) is PE6 route (i) on the gate C cell itself: lambda0 fr
 (cross-fitted on the cell's folds), the predicted curve y = (par_wh^2 - (par_sync - lambda0 d)^2) / s^2 over lag rows of
 moving objects in the registered PE6 bins, decreasing isotonic fit and first crossing (ep_pe6.curves). Only the
 synchronous, frame-withheld and translated-frame outputs enter. theta_box is a predicted threshold in true units, so the
-anchor's rho_hat enters with its noise floor removed (preregistration section 6: the mean rho_hat^2 of objects with
+anchor's rho_hat enters with its noise floor removed (the mean rho_hat^2 of objects with
 label rho < 0.05 per size bin of s_hat, from the training folds; motion.corrected_rho). No crossing gives +inf (the box
 always comes from the frame-used pass); a crossing below the first bin keeps the first bin's rho.
 
 Every outcome-based quantity of the rule (theta_box with its lambda0, the noise floor, the age-only values) and of the
 comparators is fitted on four folds and applied to the fifth, and refitted within every jackknife deletion with fold
-membership held fixed (crossfit, contract 9.1). theta_cls comes from another dataset and stays frozen.
+membership held fixed (crossfit). theta_cls comes from another dataset and stays frozen.
 
 Comparators: the best shared weighting and the fixed split, cross-fitted on the DSEC folds. Statistics in points:
 fast-stratum AP75 (ages pooled) of the rule minus each comparator, and overall mAP of the rule minus always frame. Pass:
@@ -141,7 +139,7 @@ def _num(x):
 
 
 def _result(eid, status, spec, passed=False, detectors=None, notes=None, **extra):
-    """Endpoint result dictionary of contract 9.3 (one detector entry, naming "none")."""
+    """Endpoint result dictionary (one detector entry, naming "none")."""
     dets = detectors or {}
     named = [d for d, v in dets.items() if v.get("pass")]
     out = {"id": eid, "status": status, "detectors": dets,
@@ -205,7 +203,7 @@ def votes_threshold(fits, edges, n_rho, min_votes=MIN_VOTES):
 
 
 def class_threshold(ctx, spec):
-    """Frozen class threshold of the per-output rule (preregistration C1; contract open question 6).
+    """Frozen class threshold of the per-output rule (C1).
 
     Cell: spec["class_threshold_cell"], else spec["cell"] (cafr_pku_s0). Images of the cell at ages
     spec["class_threshold_ks"] (default 1..4, the PE4 build), folds crossfit.fold_map of its recordings (as in PE4);
@@ -579,7 +577,7 @@ def gate_c_cell(ctx, spec):
         notes = list(notes) + list(n2)
         acc = _get(_get(ctx, "acceptance"), fb, "none")
         if u2 and acc == "pass":
-            return fb, notes + ["{} is not usable: gate C runs on the fallback {} (contract 7.7)".format(primary, fb)], \
+            return fb, notes + ["{} is not usable: gate C runs on the fallback {}".format(primary, fb)], \
                 True
         if u2:
             notes.append("{}: acceptance {}, the fallback must pass its own acceptance".format(fb, acc))
@@ -601,7 +599,7 @@ def _component(jk, theta0, kind):
 
 
 def c1(ctx, spec):
-    """C1 endpoint (contract 9.3): the thresholded per-output rule on the gate C cell against the best shared
+    """C1 endpoint: the thresholded per-output rule on the gate C cell against the best shared
     weighting and the fixed split (fast-stratum AP75) and against always frame (overall mAP), refit jackknife.
     spec["thresholds"] ({"theta_cls", "theta_box", "floor", "size_edges", "age"}) freezes the rule (self-tests and
     sensitivity analyses only); spec["secondary"] False skips the secondary analyses."""
@@ -881,7 +879,7 @@ def _faod_switch(edges, n_rho, n_bins):
 
 
 def c2(ctx, spec):
-    """C2 endpoint (contract 9.3): inherited latency of always frame minus that of the C1 rule on the gate C cell at
+    """C2 endpoint: inherited latency of always frame minus that of the C1 rule on the gate C cell at
     k = spec["k"] (1), fast stratum, minus the median added compute time; pass: lower 95% limit >= c2_min_ms.
     spec["thresholds"] freezes the rule (self-tests and sensitivity analyses only)."""
     reg = ctx["reg"]

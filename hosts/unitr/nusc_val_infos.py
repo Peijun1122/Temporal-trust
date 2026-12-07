@@ -1,4 +1,4 @@
-"""nuScenes validation infos in UniTR's (OpenPCDet's) format for Paper 11 (2026-12-01): 10 LiDAR sweeps and the six
+"""nuScenes validation infos in UniTR's (OpenPCDet's) format: 10 LiDAR sweeps and the six
 cameras per keyframe, the 150 validation scenes only, since the server holds the validation files alone (UniTR's own
 create_nuscenes_info would look up the training scenes and stop).
 

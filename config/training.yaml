@@ -1,9 +1,8 @@
-# Training entries of the weights trained in this study (implementation contract, section 6.3). Read by
+# Training entries of the weights trained in this study. Read by
 # hosts/era/train_era_dropout.py, hosts/faod/train_faod_dropout.py and hosts/cafr/train_cafr.py through scripts/p11.py
 # STAGE=train; every stage refuses to start while registration.frozen is false (config/analysis.yaml).
 # Paths: absolute, or relative to P11_ROOT (/root/autodl-tmp/paper11); {seed} is replaced by the seed.
-# Values marked REGISTER are the schedules registered in the preregistration (section 4; contract open questions 2
-# and 3, settled by the author's session on 2026-11-25). Dropout (all entries): per sample and time step u ~ U(0, 1);
+# Values marked REGISTER are the registered schedules. Dropout (all entries): per sample and time step u ~ U(0, 1);
 # u < p_frame gives the blank frame, p_frame <= u < p_frame + p_events gives all-zero events, never both at one step
 # (p11.probecommon.dropout_plan).
 
@@ -122,7 +121,7 @@ era_dsec_hr_ft:                   # conditional gate C fallback: trained only if
   p_events: 0.15
   exclusive: true
   blank_frame: era_pixel_mean
-  # Its DSEC loader with a frame-lag schedule is not written in this round (brief decision 13): the wrapper raises
+  # Its DSEC loader with a frame-lag schedule is not written in this round: the wrapper raises
   # NotImplementedError for this entry until it is needed.
   stale_schedule: {lags: [0, 1, 2, 3], probs: [0.5, 0.1666666667, 0.1666666667, 0.1666666666]}
   run_dir: runs/era_dsec_hr_ft_s{seed}

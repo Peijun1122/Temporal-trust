@@ -1,4 +1,4 @@
-"""Paper 11 runner: one entry point for every stage on the server (base environment; it only starts processes).
+"""Runner: one entry point for every stage on the server (base environment; it only starts processes).
 
   python scripts/p11.py check                          paths, environments, data reads, GPUs, disk, training inputs,
                                                        DSEC-Det conversion, registration state, AUTO_SHUTDOWN
@@ -24,7 +24,7 @@
   python scripts/p11.py analyze  [--tag main] [--cells a,b] [--B 2000]
   python scripts/p11.py simulate --intrinsics FILE     closed_loop.py on the error model of the newest analysis
 
-Rules (contract section 8): while registration.frozen is false (config/analysis.yaml) every run whose arguments hold an
+Rules: while registration.frozen is false (config/analysis.yaml) every run whose arguments hold an
 arm other than sync is refused (the try_sync block of ERA-Det DSEC cells can add lag with --ks 1); count-only and
 sync-only runs are always allowed; training, try_full and the pilot need frozen: true. Phase-2 cells need
 $P11_ROOT/registration/phase2_hashes.json matching the code; cells with an acceptance rule need their ACCEPTANCE.json
@@ -61,7 +61,7 @@ FAOD_PY = os.path.join(P10_LOCAL, "envs", "faod", "bin", "python")
 FRN_PY = os.path.join(P10_LOCAL, "envs", "frn", "bin", "python")
 DAGR_PY = os.path.join(P11_ROOT, "envs", "dagr", "bin", "python")
 PKU_H5_DIRS = ("/root/autodl-tmp/PKU_SOD/_raw/PKU_raw",)  # FAOD's PKU-H5 release unpacked here (prepare_sod)
-FAOD_TRAIN_GB = 90  # FAOD PKU training set (the harness's data build), brief decision
+FAOD_TRAIN_GB = 90  # FAOD PKU training set (the harness's data build)
 STAGES = ("check", "try", "try_full", "phase0", "pilot", "probe", "train", "accept", "convert", "density", "latency",
           "manifest", "analyze", "simulate")
 TRAIN_WRAPPERS = {"era": "hosts/era/run_train_era.sh", "faod": "hosts/faod/run_train_faod.sh",
@@ -175,7 +175,7 @@ def check_registration(entries, stage):
             bad.append(cell)
     if bad:
         refuse("{}: registration.frozen is false (config/analysis.yaml); {} would run arms other than sync. Only "
-               "count-only and sync-only runs are allowed before the OSF registration".format(stage, bad))
+               "count-only and sync-only runs are allowed before the registration is frozen".format(stage, bad))
 
 
 def sync_only_args(args):
@@ -493,7 +493,7 @@ def phase2_state(cell):
         return None
     path = under_root(registration().get("phase2_hashes") or "registration/phase2_hashes.json")
     if not os.path.isfile(path):
-        return f"{cell}: no {path} (STAGE=manifest WHAT=phase2, then post the OSF addendum)"
+        return f"{cell}: no {path} (STAGE=manifest WHAT=phase2, then record the addendum)"
     with open(path, encoding="utf-8") as f:
         v = manifest.verify(json.load(f), CODE)
     return None if v["ok"] else f"{cell}: {path} does not match the code (differs {v['differs']}, missing " \
@@ -508,7 +508,7 @@ def blind_state(cell):
          or f"registration/blind_manifest_{cell}.json")
     path = under_root(m)
     if not os.path.isfile(path):
-        return f"{cell}: no blind manifest {path} (STAGE=manifest WHAT=dagr, then post the OSF addendum)"
+        return f"{cell}: no blind manifest {path} (STAGE=manifest WHAT=dagr, then record the addendum)"
     with open(path, encoding="utf-8") as f:
         v = manifest.verify(json.load(f), CODE)
     return None if v["ok"] else f"{cell}: the blind manifest does not match the code (differs {v['differs']}, " \
@@ -657,8 +657,8 @@ def stage_check(a):
     need(os.path.isfile(BASE_PY), f"base python {BASE_PY}")
     need(os.path.isdir(ERA_ROOT), f"ERA-Flex code {ERA_ROOT}")
     say(f"     registration.frozen: {registration_frozen()} "
-        + ("(after the OSF registration: every stage can run)" if registration_frozen() else
-           "(before the OSF registration: only count-only and sync-only runs)"))
+        + ("(frozen: every stage can run)" if registration_frozen() else
+           "(not frozen: only count-only and sync-only runs)"))
     for cell, c in CFG["cells"].items():
         hard = int(c.get("phase", 1) or 1) == 1 and not c.get("conditional")
         ck = resolve_ckpt(cell)
@@ -823,7 +823,7 @@ def stage_try_full(a):
     $P11_ROOT/try, then anchor_check.py on the cells with --anchors."""
     warn_shutdown()
     if not registration_frozen():
-        refuse("try_full: registration.frozen is false; the full try runs after the OSF registration (STAGE=try "
+        refuse("try_full: registration.frozen is false; the full try runs after the freeze (STAGE=try "
                "before it)")
     cells = gate_cells(cell_list(a.cells), "try_full")
     root = guard.makedirs(os.path.join(P11_ROOT, "try"))
@@ -908,7 +908,7 @@ def stage_pilot(a):
     if c["host"] != "era" or c["dataset"] != "pku":
         refuse("the pilot is defined for the ERA-Det PKU-DAVIS-SOD cell")
     if not registration_frozen():
-        refuse("pilot: registration.frozen is false; the pilot runs after the OSF registration")
+        refuse("pilot: registration.frozen is false; the pilot runs after the freeze")
     cells = gate_cells([cell], "pilot")
     if not cells:
         refuse(f"pilot: {cell} cannot run")
@@ -953,7 +953,7 @@ def stage_train(a):
     interrupted run resumes inside its wrapper."""
     warn_shutdown()
     if not registration_frozen():
-        refuse("train: registration.frozen is false; training follows the OSF registration")
+        refuse("train: registration.frozen is false; training follows the freeze")
     tr = training_cfg()
     entry = a.train
     if entry not in tr:

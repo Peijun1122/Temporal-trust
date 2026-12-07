@@ -1,4 +1,4 @@
-"""Self-test of the synthetic shards (WP03): format p11.v2, withheld rows per mode, detections of every base pass,
+"""Self-test of the synthetic shards: format p11.v2, withheld rows per mode, detections of every base pass,
 anchor dump consistent with the stored detections, determinism, measured tables without shards.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_synth.py <tmpdir>   (numpy only; no detector, no torch)

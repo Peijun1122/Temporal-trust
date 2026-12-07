@@ -1,8 +1,8 @@
 """Gate B (PE4, H7): per-output frame decisions from event-estimated displacement, and the stitching decomposition.
 
-PE4 (preregistration section 7). PKU-DAVIS-SOD, frame ages of one to four intervals pooled; every decision time at
+PE4. PKU-DAVIS-SOD, frame ages of one to four intervals pooled; every decision time at
 every age is one image. Policies act per anchor on the stored frame-used pass (lag k) and frame-withheld pass
-(withheld, 0 on step and stateless cells, withheld, k on persistent cells) of the anchor dump (contract 3.4) and are
+(withheld, 0 on step and stateless cells, withheld, k on persistent cells) of the anchor dump and are
 followed by the detector's own threshold and NMS (p11.nms.post_for_rule with the cell's anchor rule):
 
   always_frame  class, objectness and box of the frame-used pass;
@@ -19,7 +19,7 @@ Bins: rho_hat bins with edges [0, min_rho] + lambda_bin_edges + [inf] (rho_bins)
 rho_hat of the withheld detection (p11.motion det table, score >= 0.3) whose box has the highest IoU (>= 0.5) with the
 anchor's box in the withheld pass of that table; ground truth takes the rho_hat of its candidate row. Anchors and ground
 truth without an estimate at their age fall in the age bin n_rho + k - 1: the age-only rule, the same per-output
-selection fitted per frame age (preregistration section 6).
+selection fitted per frame age.
 
 Fitting (fit): per bin, every candidate value is applied to all anchors of the training images and scored by AP75 on
 the ground truth of that bin; other ground truth is ignored and detections matched to it at IoU >= 0.5 are dropped.
@@ -36,7 +36,7 @@ a point estimate is below 1.0, when the detector is missing or when its sample i
 min(2 p(2), p(3)) <= 0.025 (stats.gate_b_rule, Hochberg). ERA-Det is the mean over its accepted fine-tunes, CAFR over
 its completed seeds, FAOD uses its persistent streams; one deletion removes the recording from every cell used.
 
-Stitching (secondary, plan E15 (5)): at k = 0, 1, 2 (k = 0 takes the synchronous pass as frame-used), every
+Stitching (secondary): at k = 0, 1, 2 (k = 0 takes the synchronous pass as frame-used), every
 combination of the sources of class, objectness and box (YOLOX, 2^3) or class and box (RetinaNet, 2^2); main effect of
 a factor = mean over the other factors' levels of AP(factor = f) - AP(factor = w), with jackknife intervals. Predicted:
 in the fast stratum at k >= 1 the class term is positive and the box term negative.
@@ -892,7 +892,7 @@ def fit(images, train_recs, policy, rule, n_bins, ks, values=None):
     """Per-bin values of a policy fitted on the training recordings: {bin: value} for bins 0..n_bins-1.
 
     per_output: value (cls_src, box_src); shared: weight w (values: the candidate weights, default
-    registration.shared_weights of the contract); the constant policies return their value in every bin. Per bin,
+    registration.shared_weights); the constant policies return their value in every bin. Per bin,
     every candidate is applied to all anchors of the training images (k in ks) and scored by AP75 on the bin's ground
     truth; the best wins, ties go to the candidate closest to always-frame, bins without training ground truth keep
     always-frame. Images of other recordings never enter: their weight is 0."""
@@ -1150,7 +1150,7 @@ def jackknife_effects(images_by_cell, variants, stat_terms, level=0.95, recs=Non
 
 # --------------------------------------------------------------------------------------------- PE4
 def usable_cells(ctx, cells, pool=None):
-    """Cells of a detector that enter PE4 (contract 7.7): produced (ctx["completed"], shards present) and not failed
+    """Cells of a detector that enter PE4: produced (ctx["completed"], shards present) and not failed
     at acceptance (ctx["acceptance"] "pass" or "none"). Returns (cells, notes)."""
     out, notes = [], []
     for c in cells:
@@ -1280,7 +1280,7 @@ def _requires_failed(ctx, spec):
 
 
 def run(ctx, spec):
-    """PE4 (gate B) endpoint result (contract 9.3)."""
+    """PE4 (gate B) endpoint result."""
     reg = ctx["reg"]
     alpha = float(spec.get("alpha", 0.025))
     level = float(spec.get("level", 0.95))
@@ -1358,7 +1358,7 @@ def _combo_action(combo, kind):
 
 
 def stitching(ctx, spec):
-    """Stitching decomposition (secondary, plan E15 (5)): per detector (cells pooled as in PE4) and k in spec ks
+    """Stitching decomposition (secondary): per detector (cells pooled as in PE4) and k in spec ks
     (default 0, 1, 2), AP of every source combination and the main effects of class, objectness (YOLOX) and box on
     fast-stratum AP75 and overall mAP, with jackknife intervals over recordings (no fitting)."""
     ks = _spec_ks(spec, (0, 1, 2))

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paper 11 entry point on the server. Runs scripts/p11.py in the background with a log under $P11_ROOT/logs.
+# Entry point on the server. Runs scripts/p11.py in the background with a log under $P11_ROOT/logs.
 #   STAGE=check    bash scripts/p11.sh                         (foreground, about a minute)
 #   STAGE=try      GPUS=0 bash scripts/p11.sh                  (before the registration: sync-only try, one recording)
 #   STAGE=phase0   GPUS=0 bash scripts/p11.sh                  (count-only runs, sync replicates, event density)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paper 11's BEVFusion environment at $P11_ROOT/envs/bevfusion (analysis C, second sensor pair; 2026-11-29): a conda
+# The BEVFusion environment at $P11_ROOT/envs/bevfusion (analysis C, second sensor pair): a conda
 # prefix environment with Python 3.10, torch 2.7.1 for CUDA 12.8, mmengine 0.10.5, mmcv 2.1.0 compiled from source for
 # the RTX 6000D (sm_120: no prebuilt mmcv wheel covers it), mmdet 3.2.0, and mmdetection3d v1.4.0 installed in editable
 # mode from the clone at $MM3D, with the CUDA ops of its BEVFusion project (bev_pool, voxel_layer) compiled in place.
@@ -175,7 +175,7 @@ fi
 
 # ------------------------------------------------------------------------------------------------ BEVFusion ops
 # projects/BEVFusion/setup.py hardcodes sm_70 to sm_86 (no PTX), so the ops are compiled by build_bevfusion_ops.py for
-# TORCH_CUDA_ARCH_LIST instead; the marker records the arch list they were built for (v11b, 2026-11-29)
+# TORCH_CUDA_ARCH_LIST instead; the marker records the arch list they were built for
 OPS_MARK="$ENV_DIR/.p11_bevfusion_ops"
 if [ "$(cat "$OPS_MARK" 2> /dev/null)" != "$TORCH_CUDA_ARCH_LIST" ]; then
   cuda_sel="$(cat "$ENV_DIR/.p11_cuda_home" 2> /dev/null)"

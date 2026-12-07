@@ -1,8 +1,8 @@
-"""Self-test of p11.ep_value (WP11: PE2 identity value by age, S1 title bound, PE8 window, quadrants).
+"""Self-test of p11.ep_value (PE2 identity value by age, S1 title bound, PE8 window, quadrants).
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_ep_value.py <tmpdir>   (numpy only; no detector, no torch)
 
-Measured tables (contract 4.2 columns) are built directly with known value profiles.
+Measured tables are built directly with known value profiles.
 """
 import os
 import sys

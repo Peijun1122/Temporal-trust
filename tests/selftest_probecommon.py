@@ -1,4 +1,4 @@
-"""Self-test of the probe helpers (WP02): dropout sidecar, blank frames, arm permissions, training dropout rule,
+"""Self-test of the probe helpers: dropout sidecar, blank frames, arm permissions, training dropout rule,
 anchor selection and collector, cell signature check.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_probecommon.py <tmpdir>   (numpy only; no detector, no torch)

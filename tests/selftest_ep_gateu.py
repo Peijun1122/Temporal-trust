@@ -1,4 +1,4 @@
-"""Self-test of p11.ep_gateu (WP14): kappa per cell with and without the jitter factor, testability, levels and
+"""Self-test of p11.ep_gateu: kappa per cell with and without the jitter factor, testability, levels and
 naming, S5, control ratios, the aligned cells and the forest plot (numpy only; no detector, no torch).
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_ep_gateu.py <tmpdir>

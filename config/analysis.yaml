@@ -1,12 +1,9 @@
-# Analysis settings (implementation contract, section 7). The registration block is frozen in the OSF registration
-# before the first frame-intervention probe. Its Phase-0 values (Phase 0, 2026-11-26) were proposed by
-# scripts/phase0_counts.py from labels, raw events and synchronous-arm rows only (preregistration section 5, P0-1 to
-# P0-14) and copied from phase0.json; every judgment margin is fixed now. Post-registration entries are written once,
-# with their date, before the DAGr hash addendum (the addendum's manifest covers this file).
+# Analysis settings. The registration block is frozen before the first frame-intervention probe. Its Phase-0 values
+# were proposed by scripts/phase0_counts.py from labels, raw events and synchronous-arm rows only (P0-1 to P0-14) and
+# copied from phase0.json; every judgment margin is fixed. Post-registration entries are written once, before the
+# DAGr hash addendum (the addendum's manifest covers this file).
 registration:
-  frozen: true                    # frozen locally on 2026-11-26 at the user's decision, before any frame-intervention
-                                  # output; the OSF registration is deferred (osf_id empty until it is made); the frozen
-                                  # files and their SHA-256 are in paper11/registration_2026-11-26/SHA256SUMS
+  frozen: true                    # frozen with SHA-256 checksums before any frame-intervention output
   osf_id: ""
   frozen_at: "2026-11-26T05:01:35+08:00"
 
@@ -34,7 +31,7 @@ registration:
   pe6_lambda0_max_shift: 0.2      # lambda0 from shift rows with |translation| <= 0.2 object sizes
   pe6_coverage: {min_objects: 200, min_recordings: 10}   # P0-7
   min_objects: 20                 # fewer objects (or fewer than 3 recordings): status "insufficient", p = 1
-  rho_hat:                        # event-estimated displacement (preregistration section 6)
+  rho_hat:                        # event-estimated displacement
     score_min: 0.3                # withheld detections linked across decision times
     iou_link: 0.5                 # a candidate takes the track of the withheld detection of highest IoU >= 0.5
     noise_floor_rho: 0.05         # noise floor: mean rho-hat^2 of objects with label rho < 0.05, per size bin
@@ -68,7 +65,7 @@ registration:
     dsec_tomy: {min_side: 5, min_diag: 0, filter_dets: false}
     dsec_dagr: {min_side: 10, min_diag: 15, strict: true, filter_dets: false}
 
-  # ---------------------------------------------------------------- Phase-0 values (Phase 0, 2026-11-26)
+  # ---------------------------------------------------------------- Phase-0 values (Phase 0)
   # Copied from registration_proposals of server_results/phase0_20261126_030306/phase0.json (created
   # 2026-11-26 03:22:57), as written there, without rounding. Each block holds every strata key that Phase 0 proposed;
   # keys that no endpoint reads are kept for the record.
@@ -456,7 +453,7 @@ registration:
 # ---------------------------------------------------------------------------------------- cells (analysis view)
 # reference: sync, or lag1 for cells whose synchronous frame lies outside the training pairing (ERA-Det DSEC, DAGr);
 # value_path: an in-distribution frame-withheld path; pool: the cell may enter the random-effects pooling as its own
-# unit. Following the preregistration, the pooled estimate covers only the first cell of each testable PE5 combination,
+# unit. As registered, the pooled estimate covers only the first cell of each testable PE5 combination,
 # and only when that cell has pool: true; every cell with shift rows is listed in the forest plot (p11.ep_gateu.forest),
 # so pool: true on a cell outside the combinations has no effect. combination: the PE5 combination the cell belongs to.
 cells:
@@ -480,7 +477,7 @@ cells:
   era_dsec_hr_ft:    {dataset: dsec, host: era, mode: step, aligned: false, reference: sync, value_path: true, persistent: false, gate_a: false, recalibration: false, pool: false, combination: null, blind: false, exploratory: "conditional gate C fallback"}
   dagr_dsec:         {dataset: dsec_dagr, host: dagr, mode: stateless, aligned: false, reference: lag1, value_path: false, persistent: false, gate_a: false, recalibration: false, pool: false, combination: null, blind: true, exploratory: "DAGr pairs the window ending at t_i with image i-1: kappa against the synchronous frame is exploratory"}
 
-# ---------------------------------------------------------------------------------------- PE5 set (E13, DAGr facts)
+# ---------------------------------------------------------------------------------------- PE5 set (DAGr facts)
 combinations:
   era_pku:   {cells: [era_pku_s0, era_pku_ft], require_all: true}
   cafr_pku:  {cells: [cafr_pku_s0], require_all: true}
@@ -591,7 +588,7 @@ endpoints:
       cafr: {cells: [cafr_pku_s0, cafr_pku_s1, cafr_pku_s2], pool: seeds}
       era:  {cells: [era_pku_ft]}
       faod: {cells: [faod_pku_ts_ft]}
-    # detectors without a withheld path report both staleness costs per bin, descriptively (preregistration PE8)
+    # detectors without a withheld path report both staleness costs per bin, descriptively (PE8)
     staleness_cells: [era_pku_s0, faod_pku_align, faod_pku_ts, faod_pku_ts_persist]
     criteria: {bins: h4_bins, correction: bonferroni_bins}
     order: null
@@ -745,7 +742,7 @@ endpoints:
     order: null
 
 # ---------------------------------------------------------------------------------------- claim table
-# Rows of the preregistration's claim table (section 8). A clause is written only if its own endpoint passes;
+# Rows of the registered claim table. A clause is written only if its own endpoint passes;
 # otherwise it takes the fallback wording below (p11/claims.py holds the rules). [X], [k] and [n] are filled from the
 # results.
 claims:

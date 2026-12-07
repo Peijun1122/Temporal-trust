@@ -1,5 +1,5 @@
 """S2 (averages hide), S3 (most objects) and S4 (low-displacement control): aggregate AP against the fast stratum per
-frame age (E15 (1) to (4)).
+frame age.
 
 ap_by_age, per cell and stored base pass (meta["stored_arms"]): on the decision times stored for both the pass and the
 reference pass (apeval.common_frames; reference sync, or lag 1 for cells whose synchronous frame lies outside the
@@ -63,7 +63,7 @@ def _info(ctx, cell):
 
 
 def _missing(ctx, cell):
-    """Reason why a cell has no shards to analyse (contract 7.7), or ''. Fine-tunes that failed acceptance stay
+    """Reason why a cell has no shards to analyse, or ''. Fine-tunes that failed acceptance stay
     (staleness costs)."""
     comp = _ctx_get(ctx, "completed", {}) or {}
     if cell in comp and not comp[cell]:
@@ -411,7 +411,7 @@ def _cell_result(ctx, cell, reg, level, band, lat_min):
 
 
 def run(ctx, spec):
-    """S2 endpoint (contract 9.3 with "cells" in place of "detectors"); parts S3 and S4; DAGr in secondary."""
+    """S2 endpoint (with "cells" in place of "detectors"); parts S3 and S4; DAGr in secondary."""
     reg = ctx["reg"]
     level = float(spec.get("level", 0.90))
     crit = dict(spec.get("criteria") or {})

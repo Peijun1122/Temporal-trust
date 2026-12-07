@@ -1,4 +1,4 @@
-"""Self-test of the xcal timing package (xcal contract 2026-11-27, version 3, WP-A: xcal/tracks.py, xcal/timing.py,
+"""Self-test of the xcal timing package (xcal/tracks.py, xcal/timing.py,
 xscripts/xcal_run.py; criteria version 2) on synthetic shards with planted truths (tests/xcal_synth.py): track and
 matching helpers,
 (1) label-free lambda_hat (iv) against a planted frame trust and the more biased backward-difference estimator,
@@ -161,7 +161,7 @@ def direct_lab(tables, k, stratum):
 
 def checks_estimators():
     # set A1: planted lam 0.4, noise 0.5 px, 8 recordings, speeds away from the stratum threshold and from the IoU
-    # limit of the lag partners (see the WP-A notes on truncation)
+    # limit of the lag partners
     sh1 = xcal_synth.synth_cell("xa1", 8, 101, lam=0.4, mu=0.0, noise_px=0.5, rho_range=(0.115, 0.13),
                                 size_range=(22.0, 30.0), aspect_range=(1.0, 1.0), arms=("sync", "lag"))
     r1 = analyse(sh1, "xa1", debug=True)
@@ -319,7 +319,7 @@ def hand_match(sync_boxes, vS, pass_boxes, k=4, kmax=None, scores=None, key=None
 
 
 def check_motion_gate():
-    """Hand-built cases of the motion-gated partner rule (contract 3.2, version 2). Objects of size 20 px move along
+    """Hand-built cases of the motion-gated partner rule. Objects of size 20 px move along
     +x with d_hat = |vS| T = 5 px per frame (vS = 0.125 px/ms, T = 40 ms; per-interval rho 0.25); a lag-4 box of frame
     trust 0.45 sits 0.45 * 4 * 5 = 9 px behind (IoU 0.38 with the sync box: the version-1 rule, IoU >= 0.5, drops it).
     Gate: |p| <= 10 px, -(1.25 * 4 * 5 + 10) = -35 px <= a <= 10 px, |log size ratio| <= log 1.6."""
@@ -598,7 +598,7 @@ def hand_assoc(lab_boxes, lab_d1, det_boxes, u=(1.0, 0.0), margin=None):
 
 
 def check_label_association():
-    """Hand-built cases of the label association (contract 3.6, version 3). Labels of size 20 px move along +x with
+    """Hand-built cases of the label association. Labels of size 20 px move along +x with
     d1 = 5 px per frame interval: window |a| <= 3 x 1.25 x 5 + 0.5 x 20 = 28.75 px, |p| <= 10 px, |log size ratio|
     <= log 1.6; cost = |p| / s_lab + |log size ratio|; margin 0.25."""
     A = sq(100, 100)
@@ -915,7 +915,7 @@ def check_end_to_end(tmp):
 
 def check_mu_sources():
     """Internal delay of the correction: the criteria value wins; a cell the criteria do not list takes
-    internal_delay_frames of its explore analysis cell (follow-up cells of 2026-11-27); else mu = 0 (default)."""
+    internal_delay_frames of its explore analysis cell (follow-up cells); else mu = 0 (default)."""
     with open(os.path.join(CODE, "config", "xcal_criteria.yaml"), encoding="utf-8") as f:
         crit = yaml.safe_load(f)
     a = timing.cell_config("x_cafr_fix2_s0", crit, "pku", "cafr", analysis_cell={"internal_delay_frames": 0})

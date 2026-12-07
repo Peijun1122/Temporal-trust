@@ -1,4 +1,4 @@
-"""Self-test of the ERA-Det probe (WP19) without torch or ERA-Flex.
+"""Self-test of the ERA-Det probe without torch or ERA-Flex.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_probe_era.py <tmpdir>
 

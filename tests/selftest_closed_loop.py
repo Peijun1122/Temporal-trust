@@ -1,6 +1,6 @@
-"""Self-test of the closed loop (WP18): p11/errmodel.py and scripts/closed_loop.py (numpy only; no detector).
+"""Self-test of the closed loop: p11/errmodel.py and scripts/closed_loop.py (numpy only; no detector).
 
-Checks (WP18 specification): 1 pure lag tau gives exactly v tau of extra reaction distance (closed_loop's functions,
+Checks: 1 pure lag tau gives exactly v tau of extra reaction distance (closed_loop's functions,
 imported, no subprocess); 2 negative control: on the constant-bearing collision course the image displacement since
 capture stays below 0.07 sizes up to 0.6 s before impact (and below min_rho over the whole window), so a rule that
 switches only from min_rho on never switches and the gross difference is exactly 0 at every speed (the net

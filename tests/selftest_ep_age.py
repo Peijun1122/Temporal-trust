@@ -1,4 +1,4 @@
-"""Self-test of p11.ep_age (WP15): AP by frame age on shared decision times, the "averages hide" rule, "most objects"
+"""Self-test of p11.ep_age: AP by frame age on shared decision times, the "averages hide" rule, "most objects"
 and the low-displacement control (numpy only; no detector, no torch).
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_ep_age.py <tmpdir>

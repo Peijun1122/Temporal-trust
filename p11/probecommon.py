@@ -6,7 +6,7 @@ rule of the dump and the cell signature; each is defined here once.
 
 Dropout sidecar ``<ckpt>.p11_dropout.json``: weights trained in this study with frame and event dropout carry it.
 ERA-Det and FAOD run the withheld and events_withheld arms only with a valid sidecar; CAFR runs withheld always (FRN's
-trained blank path) and events_withheld only with a sidecar; DAGr runs neither (contract section 5).
+trained blank path) and events_withheld only with a sidecar; DAGr runs neither.
 """
 import glob
 import hashlib
@@ -203,7 +203,7 @@ def select_anchors(rule, cls_logit, obj_logit=None):
     max_{p,c} sig(cls) > conf. The product of maxima, not "passes in one pass", is required: a stitched output (class
     from one pass, objectness or box from another) or a convex mix of logits never exceeds it, because sigmoid is
     monotone and a convex mix of logits is at most their maximum. The stored set is then complete for every policy of
-    gate B, the stitching decomposition and gate C (contract 3.4)."""
+    gate B, the stitching decomposition and gate C."""
     cl = np.asarray(cls_logit, dtype=np.float32)
     if cl.ndim != 3:
         raise ValueError("select_anchors: cls_logit must be (P, A, C), got shape {}".format(cl.shape))

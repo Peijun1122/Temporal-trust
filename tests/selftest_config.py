@@ -1,5 +1,5 @@
-"""Self-test of the configuration (WP32): config/cells.yaml, config/analysis.yaml and config/training.yaml against the
-implementation contract (sections 3.4, 6 and 7) and the preregistration's cell list and claim table.
+"""Self-test of the configuration: config/cells.yaml, config/analysis.yaml and config/training.yaml against the
+registered cell list and claim table.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_config.py <tmpdir>   (standard library, numpy and yaml only)
 """
@@ -48,7 +48,7 @@ BANNED = ("robust", "crucial", "pivotal", "vital", "comprehensive", "may", "migh
           "eliminates", "resolves", "braking distance", "e.g.", "i.e.", "for example", "for instance", "such as",
           "in order to")
 STRATA_KEYS = {"pku", "dsec", "dsec_det640", "dsec_tomy", "dsec_dagr"}
-# Phase-0 values (copied from phase0.json on 2026-11-26) are checked for structure, not pinned
+# Phase-0 values (copied from phase0.json) are checked for structure, not pinned
 H4_START = [0.1, 0.25, 0.5, 0.75, 1.0, 1.5]   # P0-5 start edges (scripts/phase0_counts.py H4_START)
 GATE_A_VERSIONS = {("fast", "latency"), ("fast_or_small", "latency"), ("fast_or_small", "lambda_interval")}  # P0-12
 P0_BLOCKS = ("strata", "lambda_bin_edges", "h3_bins", "size_terciles", "pe6_bin_edges", "pe6_coverage_ok", "h4_bins",
@@ -235,7 +235,7 @@ def main(tmp):
     check("every registration key of contract 7.1 is present", not missing, str(missing))
     wrong = [k for k, v in FIXED.items() if reg.get(k) != v]
     check("judgment margins hold the registered values", not wrong, str(wrong))
-    # frozen locally on 2026-11-26 (the OSF registration is deferred): frozen with a date, osf_id still a string
+    # frozen with a date; osf_id is a string
     check("registration is frozen in the code tree, with its date", reg["frozen"] is True
           and isinstance(reg["frozen_at"], str) and reg["frozen_at"].startswith("2026-11-26")
           and isinstance(reg["osf_id"], str), (reg["frozen"], reg["frozen_at"], reg["osf_id"]))
@@ -391,7 +391,7 @@ def main(tmp):
     hits = sorted({w for t in texts for w in BANNED if re.search(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", t,
                                                                  re.I)})
     check("claim texts avoid the banned words", not hits, str(hits))
-    check("the title fallbacks of the preregistration",
+    check("the title fallbacks of the registered claim table",
           rows[0]["fallbacks"]["registration_title"].startswith("Stale frames in RGB-event object detection: "))
 
     # PHASE0 placeholders: the Phase-0 values were copied on 2026-11-26, so none may remain

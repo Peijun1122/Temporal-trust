@@ -1,4 +1,4 @@
-"""Acceptance of the BEVFusion checkpoints on nuScenes val (analysis C, queue v11, 2026-11-29).
+"""Acceptance of the BEVFusion checkpoints on nuScenes val (analysis C).
 
 Reads mAP and NDS from the tools/test.py logs (the nuScenes devkit prints "mAP: 0.xxxx" and "NDS: 0.xxxx"; mmengine
 logs "NuScenes metric/pred_instances_3d_NuScenes/mAP: 0.xxxx") and compares them with the values of mmdetection3d's

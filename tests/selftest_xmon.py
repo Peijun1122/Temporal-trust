@@ -1,4 +1,4 @@
-"""Self-test of xcal/monitor.py and xscripts/xmon_run.py (xcal contract sections 11 and 13, WP-C): paired AUROC and the
+"""Self-test of xcal/monitor.py and xscripts/xmon_run.py: paired AUROC and the
 confidence signals, matching helpers, two-clock age assignment, scenario filtering and lag population, ranking-change
 detection, new-object recall on a tiny hand shard (empty and missing passes, score and IoU thresholds, size and
 lab_eval filters), the detection-score AUROC on edited synthetic shards (ties, higher lag scores, empty lag passes; step
@@ -36,7 +36,7 @@ def check(name, cond, info=""):
 
 
 def load_monitor():
-    """xcal.monitor as a package import; by file path when xcal/__init__.py (WP-A) is not there."""
+    """xcal.monitor as a package import; by file path when xcal/__init__.py is not there."""
     try:
         return importlib.import_module("xcal.monitor")
     except ImportError:
@@ -66,7 +66,7 @@ def test_compile(tmp):
         except Exception as e:  # noqa: BLE001
             ok = False
             bad.append("{}: {}".format(rel, e))
-    check("py_compile and Python 3.8 grammar of the WP-C files", ok, "; ".join(bad))
+    check("py_compile and Python 3.8 grammar of the monitor files", ok, "; ".join(bad))
 
 
 def test_auroc():

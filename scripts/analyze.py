@@ -4,7 +4,7 @@ python scripts/analyze.py --dumps $P11_ROOT/dumps --out $P11_ROOT/results/<tag>_
     [--config config/analysis.yaml] [--cells-config config/cells.yaml] [--pilot FILE] [--latency FILE]
     [--closed-loop DIR] [--density DIR] [--accept-root DIR] [--counts DIR] [--endpoints all|id,...] [--B N]
 
-Context of the endpoints (contract 10.20): cfg, reg, cells (analysis view), lazy mappings tab (analysis.measure), k0
+Context of the endpoints: cfg, reg, cells (analysis view), lazy mappings tab (analysis.measure), k0
 (measure_k0), new (measure_new_objects) and motion (motion.estimate per shard, concatenated) that raise KeyError for a
 cell without shards, paths, load (schema.load_shard), density (cell -> {(rec, t_idx, obj): events per box pixel} from
 scripts/event_density.py output of the cell's count cell, empty without), acceptance (cell -> "pass", "fail" or
@@ -261,7 +261,7 @@ def result_stub(eid, spec, status, why):
 
 
 def normalize(r, eid, spec):
-    """Contract keys (9.3) present on every result; a result that is not a dict becomes not_run."""
+    """Result keys present on every result; a result that is not a dict becomes not_run."""
     if not isinstance(r, dict):
         return result_stub(eid, spec, "not_run", "the endpoint returned {}".format(type(r).__name__))
     r = dict(r)
@@ -413,7 +413,7 @@ def main(argv=None):
                 continue
         rule = (cells_yaml.get(cell) or {}).get("acceptance") or {}
         if rule.get("ref_value") is not None and acceptance.get(cell) != "pass":
-            # a reference reproduction comes before any arm is read (preregistration section 4): no table, no record
+            # a reference reproduction comes before any arm is read: no table, no record
             say("[!] {} skipped: its reference reproduction has not passed (acceptance {}); it is a missing "
                 "cell".format(cell, acceptance.get(cell)))
             notes.append("{} not analysed: reference reproduction {}".format(cell, acceptance.get(cell)))

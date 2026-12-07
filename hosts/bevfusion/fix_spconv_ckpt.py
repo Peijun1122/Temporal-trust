@@ -1,5 +1,4 @@
-"""Bring a BEVFusion checkpoint to the sparse-convolution weight layout of the installed backend (analysis C,
-2026-11-29).
+"""Bring a BEVFusion checkpoint to the sparse-convolution weight layout of the installed backend (analysis C).
 
 mmdet3d builds its sparse convolutions from spconv 2 when spconv is installed and from mmcv otherwise (the BEVFusion
 environment has no spconv). Checkpoints saved with spconv 2 hold the 5-D kernels as (out, kD, kH, kW, in); mmcv's

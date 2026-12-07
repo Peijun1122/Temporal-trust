@@ -1,6 +1,6 @@
-"""Self-test of the event-estimated displacement (WP07, p11/motion.py).
+"""Self-test of the event-estimated displacement (p11/motion.py).
 
-Checks (WP07 specification): unbiased d_hat with an error variance of about 2 sigma^2 per axis at every age; fallback
+Checks: unbiased d_hat with an error variance of about 2 sigma^2 per axis at every age; fallback
 counts for deleted and low-score detections; class-agnostic linking; no link without a withheld detection at IoU 0.5;
 noise floor and corrected rho from training recordings only; Spearman 1 for a monotone relation; an end-to-end run on
 tests.synth shards.

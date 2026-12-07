@@ -1,15 +1,15 @@
 # How to run each probe cell on the server (scripts/p11.py reads this file). Analysis settings are in analysis.yaml,
-# training settings in training.yaml. Keys follow the implementation contract, section 6.
+# training settings in training.yaml.
 # FAOD and CAFR prerequisites (the harness's packages, FAOD's PKU-DAVIS-SOD build) live below
 # /root/autodl-tmp/paper11; the DAGr environment lives in /root/autodl-tmp/paper11/envs/dagr.
 # ckpt: candidates in order; the first file that exists is used and recorded in the shard manifests.
 # args: probe arguments shared by every run of the cell; a cell must always be run with the same args (one design per
-#   cell). "--max-variants 96" is the P0-11 cap (Phase 0, 2026-11-26): the cap is raised until no sync, lag, withheld,
+#   cell). "--max-variants 96" is the P0-11 cap (Phase 0): the cap is raised until no sync, lag, withheld,
 #   events-withheld or shift variant is dropped, so each cap stays max(96, proposed) = 96 and cells without
 #   --max-variants stay without one; phase0.md proposed lower minimum caps (6 to 44).
 # DSEC cells use lags 1-3 (frame ages 50-150 ms); PKU-DAVIS-SOD cells use lags 1-4 (40-160 ms).
 # parts: ERA processes per cell (each takes every parts-th recording); FAOD, CAFR and DAGr run one process per cell.
-# core: phase-1 confirmatory set (released weights); phase: 0..4 of the preregistration; count_cell: the cell whose
+# core: phase-1 confirmatory set (released weights); phase: 0..4 of the registered plan; count_cell: the cell whose
 #   count-only shards give this cell's labels and decision times (default the cell itself); training: the entry of
 #   training.yaml that produces the checkpoint; acceptance: the rule of scripts/acceptance.py (null: none);
 #   conditional: run only when named explicitly; blind: analysed only after the DAGr hash addendum.
@@ -302,7 +302,7 @@ cells:
     conditional: true
     count_cell: era_dsec_hr
     training: era_dsec_hr_ft
-    # Not fixed by the preregistration beyond "the same schedule"; the DSEC-Det rule of cafr_dsecdet_ft (AP50, 1.0
+    # Not fixed by the registered plan beyond "the same schedule"; the DSEC-Det rule of cafr_dsecdet_ft (AP50, 1.0
     # point) against the released ERA-Det DSEC weights' synchronous arm. Settle before this fallback is trained.
     acceptance: {reference_cell: era_dsec_hr, reference_root: phase0/sync, metric: AP50, max_drop: 1.0, classes: all,
                  on_fail: skip}
@@ -320,7 +320,7 @@ cells:
     blind: true
     count_cell: dagr_dsec
     training: null
-    # preregistration section 4: the lag-1 detections reproduce DAGr's published 41.9 mAP within 1.0 point
+    # the lag-1 detections reproduce DAGr's published 41.9 mAP within 1.0 point
     acceptance: {ref_value: 41.9, arm: lag, k: 1, tolerance: 1.0}
 
 # Phase 0 (no outcome is read): label counts from count-only runs, and sync-only replicates for the noise level.
@@ -333,7 +333,7 @@ phase0:
     faod_pku_ts: [--stride, "1", --arms, sync, --dets]
     era_dsec_hr: [--stride, "1", --ks, "1,2,3", --arms, sync, --dets]
 
-# Pre-registration try on one test recording per detector (sync arm only; ERA-Det DSEC also its training-paired
+# Try before the freeze on one test recording per detector (sync arm only; ERA-Det DSEC also its training-paired
 # 50 ms frame, lag 1, to reconcile it with the conference evaluation). Outputs under <p11_root>/try_sync.
 try_sync:
   era_pku_s0: [--stride, "10", --arms, sync, --dets]

@@ -9,7 +9,7 @@
 # Every argument goes to train_era_dropout.py (its --help lists them). Variables [defaults]: GPUS (one GPU id that
 # no other job uses; required), P11_ROOT [/root/autodl-tmp/paper11], ERA_ROOT [/root/ERA-Flex], BASE_PY
 # [/root/miniconda3/bin/python]. Only the GPU of GPUS is visible, so --gpu stays 0. The script refuses to start while
-# registration.frozen is false in config/analysis.yaml: training follows the OSF registration. It never shuts the
+# registration.frozen is false in config/analysis.yaml: training follows the frozen registration. It never shuts the
 # machine down.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -29,7 +29,7 @@ esac
 [ -x "$BASE_PY" ] || die "no base python at $BASE_PY (BASE_PY)"
 [ -f "$ERA_ROOT/train.py" ] || die "no ERA-Flex at $ERA_ROOT (ERA_ROOT)"
 
-# registration gate: training follows the frozen OSF registration (scripts/p11.py applies the same rule)
+# registration gate: training follows the frozen registration (scripts/p11.py applies the same rule)
 frozen="$("$BASE_PY" -I -c 'import sys, yaml
 with open(sys.argv[1], encoding="utf-8") as f:
     reg = (yaml.safe_load(f) or {}).get("registration") or {}
@@ -38,7 +38,7 @@ print("yes" if reg.get("frozen") is True else "no")' "$P11_CODE/config/analysis.
 export_only=0
 for a in "$@"; do [ "$a" = "--export-only" ] && export_only=1; done
 if [ "$frozen" != "yes" ] && [ "$export_only" = 0 ]; then
-  die "registration.frozen is false in config/analysis.yaml: the dropout fine-tunes start after the OSF registration"
+  die "registration.frozen is false in config/analysis.yaml: the dropout fine-tunes start after the freeze"
 fi
 
 # the log is named after the entry and the seed (--entry NAME / --entry=NAME, --seed S / --seed=S)

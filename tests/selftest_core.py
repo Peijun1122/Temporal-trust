@@ -1,4 +1,4 @@
-"""Self-test of the core library (WP01): shard schema p11.v2, variant plan, centre estimators, label jitter.
+"""Self-test of the core library: shard schema p11.v2, variant plan, centre estimators, label jitter.
 
 Run: P11_LOCAL_TEST=1 python tests/selftest_core.py <tmpdir>   (numpy only; no detector, no torch)
 """
