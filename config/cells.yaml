@@ -1,0 +1,95 @@
+# Record of the seven probe cells of ERA-Det and FAOD whose shards are analysis cells of config/explore.yaml (shards
+# below $P11_ROOT/dumps, in the released data archive), and the machine paths that scripts/p11.py reads at import. No
+# stage of this repository starts these probes or reads their cells; the cells record how their shards were made.
+# ckpt: candidates in order; the first file that exists was used and is recorded in the shard manifests.
+# args: probe arguments shared by every run of the cell (one design per cell). "--max-variants 96" caps the planned
+#   variants per frame high enough that no variant is dropped.
+# DSEC cells use lags 1-3 (frame ages 50-150 ms); PKU-DAVIS-SOD cells use lags 1-4 (40-160 ms).
+# parts: ERA-Det processes per cell (each takes every parts-th recording); FAOD runs one process per cell.
+# training: the fine-tune behind the checkpoint (null: none, released weights).
+
+paths:
+  p11_root: /root/autodl-tmp/paper11
+  era_root: /root/ERA-Flex
+  base_python: /root/miniconda3/bin/python
+
+# arm list of the cells; controls (shift_rand ... paste_app) run at the lags in --control-ks only (probe default 2)
+main_arms: &main_arms sync,lag,shift,shift_rand,shift_cross,shift_away,paste_disp,paste_app
+
+cells:
+  # ---------------------------------------------------------------- released weights
+  era_pku_s0:
+    host: era
+    dataset: pku
+    recipe: sod_era
+    data: /root/autodl-tmp/PKU_SOD
+    ckpt:
+      - /root/autodl-tmp/flex_runs/sod_era_s0/checkpoints/step=5000.ckpt
+      - /root/autodl-fs/ERA-Flex_results/weights/sod_era_s0.pth
+    args: [--stride, "1", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets]
+    parts: 2
+    training: null
+
+  era_dsec_hr:            # frame at the window start in training: reference arm lag 1
+    host: era
+    dataset: dsec
+    recipe: era_flex_hr
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/flex_runs/era_flex_hr_s0/checkpoints/step=3000.ckpt
+      - /root/autodl-fs/ERA-Flex_results/era_flex_hr_s0.pth
+      - /root/autodl-fs/ERA-Flex_results/weights/era_flex_hr_s0.pth
+    args: [--stride, "1", --ks, "1,2,3", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets]
+    parts: 2
+    training: null
+
+  era_dsec_ctaa:          # CTAA on (frame age passed as the time fraction)
+    host: era
+    dataset: dsec
+    recipe: era_flex
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/flex_runs/era_flex_s0/checkpoints/step=6000.ckpt
+      - /root/autodl-fs/ERA-Flex_results/weights/era_flex_s0.pth
+    args: [--stride, "1", --ks, "1,2,3", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets, --frac, age]
+    parts: 2
+    training: null
+
+  era_dsec_noctaa:        # matched CTAA-off control of era_dsec_ctaa
+    host: era
+    dataset: dsec
+    recipe: era_flex_no_ctaa
+    data: /root/autodl-tmp/DSEC
+    ckpt:
+      - /root/autodl-tmp/flex_runs/era_flex_no_ctaa_s0/checkpoints/step=4000.ckpt
+      - /root/autodl-fs/ERA-Flex_results/weights/era_flex_no_ctaa_s0.pth
+    args: [--stride, "1", --ks, "1,2,3", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets, --frac, age]
+    parts: 2
+    training: null
+
+  faod_pku_align:
+    host: faod
+    dataset: pku
+    data: /root/autodl-tmp/paper11/FAOD_data/PKU-DAVIS-SOD/freq_1.0_1.0
+    ckpt:
+      - /root/autodl-tmp/paper11/harness/external/faod_weights/pku_davis_sod.ckpt
+    args: [--stride, "1", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets]
+    training: null
+
+  faod_pku_ts:
+    host: faod
+    dataset: pku
+    data: /root/autodl-tmp/paper11/FAOD_data/PKU-DAVIS-SOD/freq_1.0_1.0
+    ckpt:
+      - /root/autodl-tmp/paper11/harness/external/faod_weights/pku_davis_sod_time_shift.ckpt
+    args: [--stride, "1", --arms, *main_arms, --max-variants, "96", --batch, "32", --dets]
+    training: null
+
+  faod_pku_ts_persist:    # faod_pku_ts in persistent mode
+    host: faod
+    dataset: pku
+    data: /root/autodl-tmp/paper11/FAOD_data/PKU-DAVIS-SOD/freq_1.0_1.0
+    ckpt:
+      - /root/autodl-tmp/paper11/harness/external/faod_weights/pku_davis_sod_time_shift.ckpt
+    args: [--mode, persistent, --stride, "1", --dets]
+    training: null

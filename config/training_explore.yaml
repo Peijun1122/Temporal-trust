@@ -1,0 +1,176 @@
+# Training schedules of the released CAFR (FRN) fine-tunes; the probe cells of config/explore.yaml name the entry
+# and seed they probe (key training) and read the final.pt of its export. The training ran in the training harness of
+# the authors, which is not part of this repository; the entries record its settings.
+# cafr_pku_fix0..3: PKU-DAVIS-SOD, ImageNet ResNet-50 in the frame branch, 20 epochs on every fifth labelled frame,
+# FRN's batch and learning rate (null: FRN's default), 50 ms event window, per-sample exclusive dropout 0.15 / 0.15
+# with the frame zeroed after the normalization, FRN's own frame blanking off.
+# cafr_dsec_fix0..2: DSEC-Det fine-tunes of the released DSEC weights for 60,000 iterations with the same dropout.
+# stale_schedule {lags, probs}: the frame age L of a training item in frame intervals (40 ms on PKU-DAVIS-SOD, 50 ms
+# on DSEC), drawn once per (seed, epoch, item). The reader loads frame f - L (clamped at frame 0) with the events
+# (t_f - 50 ms, t_f] and the boxes of frame f. A fixed age L plants an internal delay of L frames: cafr_pku_fix0..3
+# 0, 40, 80 and 120 ms; cafr_dsec_fix0..2 0, 50 and 100 ms.
+# The mixed-age models (cells x_cafr_mix_s0, x_cafr_mix_s1_st1 and x_cafr_mix_s2_st1 of config/explore.yaml) have
+# no entry here: they use the settings of cafr_pku_fix0 with stale_schedule {lags: [0, 1, 2, 3, 4], probs: [0.5,
+# 0.125, 0.125, 0.125, 0.125]} and the export runs/cafr_pku_s{seed}/final.pt.
+# Paths: absolute, or relative to P11_ROOT (/root/autodl-tmp/paper11); {seed} is replaced by the seed.
+
+cafr_pku_fix0:                    # trained on synchronous frames only: planted internal delay 0 ms
+  host: cafr
+  dataset: pku
+  explore: true
+  seeds: [0, 1, 2]
+  init: imagenet
+  init_file: harness/external/weights/frn/resnet50-19c8e357.pth
+  data: /root/autodl-tmp/PKU_SOD
+  epochs: 20
+  sod_stride: 5
+  window_ms: 50
+  batch: null
+  lr: null
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: zeros_after_norm
+  internal_blanking: false
+  stale_schedule: {lags: [0], probs: [1.0]}
+  run_dir: runs/explore/cafr_pku_fix0_s{seed}
+  export: runs/explore/cafr_pku_fix0_s{seed}/final.pt
+  gpu_hours_cap: null
+
+cafr_pku_fix2:                    # trained on frames two intervals old: planted internal delay 80 ms
+  host: cafr
+  dataset: pku
+  explore: true
+  seeds: [0, 1, 2]
+  init: imagenet
+  init_file: harness/external/weights/frn/resnet50-19c8e357.pth
+  data: /root/autodl-tmp/PKU_SOD
+  epochs: 20
+  sod_stride: 5
+  window_ms: 50
+  batch: null
+  lr: null
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: zeros_after_norm
+  internal_blanking: false
+  stale_schedule: {lags: [2], probs: [1.0]}
+  run_dir: runs/explore/cafr_pku_fix2_s{seed}
+  export: runs/explore/cafr_pku_fix2_s{seed}/final.pt
+  gpu_hours_cap: null
+
+cafr_pku_fix1:                    # frames one interval old: planted internal delay 40 ms
+  host: cafr
+  dataset: pku
+  explore: true
+  seeds: [0, 1, 2]
+  init: imagenet
+  init_file: harness/external/weights/frn/resnet50-19c8e357.pth
+  data: /root/autodl-tmp/PKU_SOD
+  epochs: 20
+  sod_stride: 5
+  window_ms: 50
+  batch: null
+  lr: null
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: zeros_after_norm
+  internal_blanking: false
+  stale_schedule: {lags: [1], probs: [1.0]}
+  run_dir: runs/explore/cafr_pku_fix1_s{seed}
+  export: runs/explore/cafr_pku_fix1_s{seed}/final.pt
+  gpu_hours_cap: null
+
+cafr_pku_fix3:                    # frames three intervals old: planted 120 ms
+  host: cafr
+  dataset: pku
+  explore: true
+  seeds: [0, 1, 2]
+  init: imagenet
+  init_file: harness/external/weights/frn/resnet50-19c8e357.pth
+  data: /root/autodl-tmp/PKU_SOD
+  epochs: 20
+  sod_stride: 5
+  window_ms: 50
+  batch: null
+  lr: null
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: zeros_after_norm
+  internal_blanking: false
+  stale_schedule: {lags: [3], probs: [1.0]}
+  run_dir: runs/explore/cafr_pku_fix3_s{seed}
+  export: runs/explore/cafr_pku_fix3_s{seed}/final.pt
+  gpu_hours_cap: null
+
+cafr_dsec_fix0:                   # DSEC-Det fine-tune on frames 0 intervals old
+  host: cafr
+  dataset: dsec_det
+  explore: true
+  seeds: [0, 1, 2]   # seeds 1 and 2: replication of the DSEC test of the trust law
+  init: [/root/autodl-tmp/paper11/harness/external/weights/frn/frn_dsec.pt]
+  data: /root/autodl-tmp/DSEC
+  labels_root: /root/autodl-tmp/paper11/labels/dsecdet_frn
+  window_ms: 50
+  max_iters: 60000
+  gpu_hours_cap: null
+  batch: null
+  lr: null
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: zeros_after_norm
+  internal_blanking: false
+  ignore_iou: 0.4
+  stale_schedule: {lags: [0], probs: [1.0]}
+  run_dir: runs/explore/cafr_dsec_fix0_s{seed}
+  export: runs/explore/cafr_dsec_fix0_s{seed}/final.pt
+
+cafr_dsec_fix1:                   # DSEC-Det fine-tune on frames 1 intervals old
+  host: cafr
+  dataset: dsec_det
+  explore: true
+  seeds: [0, 1, 2, 3]   # seeds 1 and 2: replication; seed 3 only replaces a rerun that also gives no detections
+  init: [/root/autodl-tmp/paper11/harness/external/weights/frn/frn_dsec.pt]
+  data: /root/autodl-tmp/DSEC
+  labels_root: /root/autodl-tmp/paper11/labels/dsecdet_frn
+  window_ms: 50
+  max_iters: 60000
+  gpu_hours_cap: null
+  batch: null
+  lr: null
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: zeros_after_norm
+  internal_blanking: false
+  ignore_iou: 0.4
+  stale_schedule: {lags: [1], probs: [1.0]}
+  run_dir: runs/explore/cafr_dsec_fix1_s{seed}
+  export: runs/explore/cafr_dsec_fix1_s{seed}/final.pt
+
+cafr_dsec_fix2:                   # DSEC-Det fine-tune on frames 2 intervals old
+  host: cafr
+  dataset: dsec_det
+  explore: true
+  seeds: [0, 1, 2]   # seeds 1 and 2: replication of the DSEC test of the trust law
+  init: [/root/autodl-tmp/paper11/harness/external/weights/frn/frn_dsec.pt]
+  data: /root/autodl-tmp/DSEC
+  labels_root: /root/autodl-tmp/paper11/labels/dsecdet_frn
+  window_ms: 50
+  max_iters: 60000
+  gpu_hours_cap: null
+  batch: null
+  lr: null
+  p_frame: 0.15
+  p_events: 0.15
+  exclusive: true
+  blank_frame: zeros_after_norm
+  internal_blanking: false
+  ignore_iou: 0.4
+  stale_schedule: {lags: [2], probs: [1.0]}
+  run_dir: runs/explore/cafr_dsec_fix2_s{seed}
+  export: runs/explore/cafr_dsec_fix2_s{seed}/final.pt
