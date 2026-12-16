@@ -1,7 +1,7 @@
 <div align="center">
 
 
-## Multisensor object detectors learn how far to trust stale inputs
+## Label-free calibration of temporal trust for latency-aware multisensor perception
 
 Peijun Shi<sup>1,2</sup>, Yiyi Zhang<sup>3</sup>, Chee-Onn Chow<sup>2</sup>, Wei Ru Wong<sup>2</sup>
 
@@ -23,7 +23,7 @@ UniTR and UniTR+LSS on the nuScenes dataset.
 
 ## Reproduce the results
 
-The released probe outputs let every number of the paper be recomputed on a CPU. The scripts work below
+The released probe outputs let the results of the paper be recomputed on a CPU. The scripts work below
 `/root/autodl-tmp/paper11` and need Python 3.8 or later with NumPy and PyYAML.
 
 ```bash
@@ -51,6 +51,7 @@ front of the last command runs the analyses. They write `/root/autodl-tmp/paper1
 | BEVFusion under stale camera and LiDAR inputs | `xc1_v2`, `xc1`, `xc1_sens_v2` |
 | UniTR under the same stale inputs | `xc2` |
 | UniTR+LSS against UniTR | `xc3` |
+| Compensation against trust, sensitivity of the trust rule, precision of the trust | `derived` |
 
 The timing audit (`xaudit`) needs the datasets. The BEVFusion and UniTR analyses compute nuScenes metrics, so they
 need the environments of `hosts/bevfusion/setup_env.sh` and `hosts/unitr/setup_env.sh` and the nuScenes validation

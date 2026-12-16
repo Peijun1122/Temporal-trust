@@ -10,7 +10,7 @@ repository-code: "https://github.com/Peijun1122/temporal-trust"
 license: Apache-2.0
 preferred-citation:
   type: article
-  title: "Multisensor object detectors learn how far to trust stale inputs"
+  title: "Label-free calibration of temporal trust for latency-aware multisensor perception"
   status: in-preparation
   authors:
     - family-names: Shi

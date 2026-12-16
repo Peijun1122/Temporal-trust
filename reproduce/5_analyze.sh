@@ -48,6 +48,8 @@ step env PYTHONPATH="$CODE" PYTHONNOUSERSITE=1 "$UNITR_PY" xscripts/xc2_run.py -
 step env PYTHONPATH="$CODE" PYTHONNOUSERSITE=1 "$UNITR_PY" xscripts/xc3_run.py --block c3_unitr_lss --shards "$C3" \
   --base "$C2" --registration "$REG" --workers "$UNITR_WORKERS" --data "$DATA" --unitr "$UNITR" \
   ${A3:+--acceptance "$A3"}
+# compensation against trust, sensitivity of the trust rule and precision of the label-free trust, from the results above
+step "$PY" scripts/derived_results.py --results "$R/explore/results"
 if [ ${#FAILED[@]} -gt 0 ]; then
   printf '[!] failed: %s\n' "${FAILED[@]}"
   exit 1
